@@ -9,6 +9,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Curiwalk</title>
 
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
   <!-- Google Fonts: Nothing OS inspired Dot Matrix + Monospace + Clean Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,7 +107,7 @@
       height: 34px;
       border-radius: 50%;
       border: 1px solid var(--border-strong);
-      background: radial-gradient(circle at 30% 30%, #1f1f1f, #090909);
+      background: #1B1C1E;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -637,7 +641,6 @@
       z-index: 1;
     }
 
-    /* Dark Filter for GSI Map Tiles */
     .map-dark-mode .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(105%) saturate(35%);
     }
@@ -659,7 +662,6 @@
       border-color: #333 !important;
     }
 
-    /* Custom Marker */
     .curi-pin {
       width: 30px;
       height: 30px;
@@ -673,7 +675,6 @@
       color: var(--pin-color, #D71921);
     }
 
-    /* Leaflet Popup Styling */
     .leaflet-popup-content-wrapper {
       background: #111111 !important;
       color: #FFFFFF !important;
@@ -1394,9 +1395,15 @@
     <header class="app-header">
       <div class="brand-block">
         <div class="brand-glyph" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9" stroke-dasharray="2 2"/>
-            <polygon points="12,6 15,14 12,12 9,14" fill="#FFFFFF" stroke="none"/>
+          <!-- Dot-Matrix "C" + Foot Logo -->
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="#FFFFFF">
+            <circle cx="15" cy="7" r="1.4"/><circle cx="19" cy="7" r="1.4"/><circle cx="22" cy="9" r="1.4"/>
+            <circle cx="11" cy="9" r="1.4"/><circle cx="9" cy="13" r="1.4"/><circle cx="9" cy="19" r="1.4"/>
+            <circle cx="11" cy="23" r="1.4"/><circle cx="15" cy="25" r="1.4"/><circle cx="19" cy="25" r="1.4"/><circle cx="22" cy="23" r="1.4"/>
+            <circle cx="16" cy="12" r="1"/><circle cx="18.5" cy="11.5" r="1.1"/><circle cx="21" cy="12.5" r="1"/>
+            <circle cx="16.5" cy="15.5" r="1.3"/><circle cx="19.5" cy="15.5" r="1.3"/>
+            <circle cx="17" cy="18.5" r="1.2"/><circle cx="19" cy="18.5" r="1.2"/>
+            <circle cx="18" cy="21" r="1.2"/>
           </svg>
         </div>
         <div>
@@ -1734,48 +1741,6 @@
 
   <script>
     /* ============================================================
-       0. DYNAMIC PWA ICON & MANIFEST (NOTHING OS STYLE)
-    ============================================================ */
-    (function setupPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#000000"/>
-        <circle cx="256" cy="256" r="176" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-dasharray="16 16"/>
-        <circle cx="256" cy="256" r="96" fill="none" stroke="#444444" stroke-width="8"/>
-        <polygon points="256,120 302,292 256,256 210,292" fill="#FFFFFF"/>
-        <circle cx="386" cy="126" r="28" fill="#D71921"/>
-      </svg>`;
-      const encodedIcon = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-      const appleIcon = document.createElement('link');
-      appleIcon.rel = 'apple-touch-icon';
-      appleIcon.href = encodedIcon;
-      document.head.appendChild(appleIcon);
-
-      const favIcon = document.createElement('link');
-      favIcon.rel = 'icon';
-      favIcon.type = 'image/svg+xml';
-      favIcon.href = encodedIcon;
-      document.head.appendChild(favIcon);
-
-      const manifest = {
-        name: 'Curiwalk — Curiosity Field Log',
-        short_name: 'Curiwalk',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#000000',
-        theme_color: '#000000',
-        icons: [
-          { src: encodedIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-    })();
-
-    /* ============================================================
        1. GEOMETRIC ICON LIBRARY & DEFAULT GENRES (0 ITEMS START)
     ============================================================ */
     const ICON_LIB = {
@@ -1868,7 +1833,7 @@
       routes: [],
       selectedGenre: 'ALL',
       searchQuery: '',
-      sortBy: 'NEW', // 'NEW' | 'RARITY'
+      sortBy: 'NEW',
       selectedRarity: 2,
       pendingImageDataUrl: null,
       mapDarkMode: true
@@ -2048,11 +2013,10 @@
     }
 
     /* ============================================================
-       5. MAP (RADAR) WITH GSI TILES (NO API KEY NEEDED)
+       5. MAP (RADAR) WITH GSI TILES
     ============================================================ */
     function initMainMap() {
       if (mainMap) return;
-      // Default center: Nishi-ku / Imazu Bay area, Fukuoka
       mainMap = L.map('main-map', {
         center: [33.5885, 130.2615],
         zoom: 14,
@@ -2542,7 +2506,6 @@
     }
 
     function bindEvents() {
-      // Tab Navigation
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.dataset.tab;
@@ -2562,7 +2525,6 @@
         });
       });
 
-      // Search & Sort
       document.getElementById('search-input').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         renderDexGrid();
@@ -2574,7 +2536,6 @@
         renderDexGrid();
       });
 
-      // Map Controls
       document.getElementById('map-style-btn').addEventListener('click', (e) => {
         state.mapDarkMode = !state.mapDarkMode;
         const mapEl = document.getElementById('main-map');
@@ -2586,10 +2547,8 @@
         refreshMapMarkers(true);
       });
 
-      // FAB
       document.getElementById('fab-log-find').addEventListener('click', () => openFindModal());
 
-      // Photo Upload
       document.getElementById('photo-dropzone').addEventListener('click', () => {
         document.getElementById('photo-file-input').click();
       });
@@ -2597,7 +2556,6 @@
         if (e.target.files && e.target.files[0]) handlePhotoSelected(e.target.files[0]);
       });
 
-      // Rarity Selector
       document.querySelectorAll('.rarity-opt').forEach(opt => {
         opt.addEventListener('click', () => {
           state.selectedRarity = parseInt(opt.dataset.val, 10);
@@ -2606,7 +2564,6 @@
         });
       });
 
-      // Current Device GPS
       document.getElementById('use-current-gps-btn').addEventListener('click', () => {
         if (!navigator.geolocation) {
           alert('このブラウザでは位置情報が利用できません。');
@@ -2629,7 +2586,6 @@
         );
       });
 
-      // Save Find
       document.getElementById('save-find-btn').addEventListener('click', async () => {
         const title = document.getElementById('find-title').value.trim();
         if (!title) {
@@ -2667,7 +2623,6 @@
         showToast('SAVED TO INDEX');
       });
 
-      // Genre Modal Triggers & Save
       document.getElementById('quick-add-genre-btn').addEventListener('click', () => openGenreModal());
       document.getElementById('sys-add-genre-btn').addEventListener('click', () => openGenreModal());
 
@@ -2704,7 +2659,6 @@
         showToast('GENRE SAVED');
       });
 
-      // Route Modal Triggers & Save
       document.getElementById('open-route-modal-btn').addEventListener('click', () => {
         document.getElementById('route-title-input').value = '';
         document.getElementById('route-date-input').value = todayStr();
@@ -2736,7 +2690,6 @@
         showToast('EXPEDITION LOGGED');
       });
 
-      // Backup Export / Import / Reset
       document.getElementById('export-json-btn').addEventListener('click', () => {
         const payload = {
           app: 'Curiwalk',
