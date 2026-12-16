@@ -1593,7 +1593,7 @@
             </div>
             <div class="exif-status" id="exif-status">NO IMAGE SELECTED</div>
           </div>
-          <input type="file" id="photo-file-input" accept="image/*" style="display:none;" />
+          <input type="file" id="photo-file-input" accept=".jpg,.jpeg,.heic,.heif,.webp,image/jpeg,image/heic" style="display:none;" />
         </div>
 
         <div class="form-group">
@@ -2413,7 +2413,7 @@
       });
     }
 
-    /* ============================================================
+/* ============================================================
        9. PHOTO COMPRESSION & EXIF EXTRACTION
     ============================================================ */
     function compressImage(file, maxDim = 1100, quality = 0.8) {
@@ -2441,36 +2441,188 @@
       });
     }
 
+    // 生バイナリ(JPEG EXIF)から直接GPSと撮影日時を抽出するフォールバックパーサー
+    function parseExifFromBuffer(buffer) {
+      const view = new DataView(buffer);
+      if (view.byteLength < 4 || view.getUint16(0, false) !== 0xFFD8) return null;
+
+      let offset = 2;
+      while (offset < view.byteLength - 4) {
+        const marker = view.getUint16(offset, false);
+        offset += 2;
+        if (marker === 0xFFE1) { // APP1 (EXIF)
+          const length = view.getUint16(offset, false);
+          if (view.getUint32(offset + 2, false) !== 0x45786966) {
+            offset += length;
+            continue;
+          }
+          const tiffStart = offset + 8;
+          const little = view.getUint16(tiffStart, false) === 0x4949;
+          const ifd0Offset = view.getUint32(tiffStart + 4, little);
+
+          const readRational = (pos) => {
+            const num = view.getUint32(pos, little);
+            const den = view.getUint32(pos + 4, little);
+            return den ? num / den : 0;
+          };
+
+          const readAscii = (pos, count) => {
+            let str = '';
+            for (let i = 0; i < count - 1; i++) {
+              const code = view.getUint8(pos + i);
+              if (code === 0) break;
+              str += String.fromCharCode(code);
+            }
+            return str;
+          };
+
+          let gpsIfdOffset = null;
+          let exifIfdOffset = null;
+          let dateStr = null;
+
+          const scanIfd = (ifdPos, callback) => {
+            if (!ifdPos || tiffStart + ifdPos + 2 > view.byteLength) return;
+            const entries = view.getUint16(tiffStart + ifdPos, little);
+            for (let i = 0; i < entries; i++) {
+              const entryPos = tiffStart + ifdPos + 2 + i * 12;
+              if (entryPos + 12 > view.byteLength) break;
+              const tag = view.getUint16(entryPos, little);
+              const type = view.getUint16(entryPos + 2, little);
+              const count = view.getUint32(entryPos + 4, little);
+              const valOffset = view.getUint32(entryPos + 8, little);
+              callback(tag, type, count, entryPos + 8, valOffset);
+            }
+          };
+
+          scanIfd(ifd0Offset, (tag, type, count, inlinePos, valOffset) => {
+            if (tag === 0x8769) exifIfdOffset = valOffset;
+            if (tag === 0x8825) gpsIfdOffset = valOffset;
+            if (tag === 0x0132 && count > 4) dateStr = readAscii(tiffStart + valOffset, count);
+          });
+
+          if (exifIfdOffset) {
+            scanIfd(exifIfdOffset, (tag, type, count, inlinePos, valOffset) => {
+              if ((tag === 0x9003 || tag === 0x9004) && count > 4) {
+                dateStr = readAscii(tiffStart + valOffset, count);
+              }
+            });
+          }
+
+          let lat = null, lng = null, latRef = 'N', lngRef = 'E';
+          if (gpsIfdOffset) {
+            scanIfd(gpsIfdOffset, (tag, type, count, inlinePos, valOffset) => {
+              if (tag === 0x0001) latRef = String.fromCharCode(view.getUint8(inlinePos));
+              if (tag === 0x0003) lngRef = String.fromCharCode(view.getUint8(inlinePos));
+              if (tag === 0x0002 && count === 3) {
+                const p = tiffStart + valOffset;
+                lat = readRational(p) + readRational(p + 8) / 60 + readRational(p + 16) / 3600;
+              }
+              if (tag === 0x0004 && count === 3) {
+                const p = tiffStart + valOffset;
+                lng = readRational(p) + readRational(p + 8) / 60 + readRational(p + 16) / 3600;
+              }
+            });
+          }
+
+          if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+            if (latRef === 'S') lat = -lat;
+            if (lngRef === 'W') lng = -lng;
+            return { lat, lng, date: dateStr };
+          }
+          if (dateStr) return { lat: null, lng: null, date: dateStr };
+          break;
+        } else if ((marker & 0xFF00) !== 0xFF00) {
+          break;
+        } else {
+          offset += view.getUint16(offset, false);
+        }
+      }
+      return null;
+    }
+
+    function dmsToDecimal(tag) {
+      if (!tag) return NaN;
+      if (Array.isArray(tag.value) && tag.value.length >= 3) {
+        const toNum = (v) => Array.isArray(v) ? (v[1] ? v[0] / v[1] : 0) : parseFloat(v);
+        const deg = toNum(tag.value[0]);
+        const min = toNum(tag.value[1]);
+        const sec = toNum(tag.value[2]);
+        if (!isNaN(deg) && !isNaN(min) && !isNaN(sec)) return deg + min / 60 + sec / 3600;
+      }
+      const desc = String(tag.description || '');
+      const dmsMatch = desc.match(/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/);
+      if (dmsMatch) {
+        return parseFloat(dmsMatch[1]) + parseFloat(dmsMatch[2]) / 60 + parseFloat(dmsMatch[3]) / 3600;
+      }
+      return parseFloat(desc);
+    }
+
     async function handlePhotoSelected(file) {
       if (!file) return;
       const statusEl = document.getElementById('exif-status');
       statusEl.textContent = 'READING EXIF & COMPRESSING...';
 
+      let extractedLat = null;
+      let extractedLng = null;
+      let extractedDate = null;
+
       try {
-        if (window.ExifReader) {
-          const tags = await ExifReader.load(file);
-          let foundInfo = [];
+        const buffer = await file.arrayBuffer();
+
+        // 1. まず自前バイナリパーサーで確実に抽出
+        const rawExif = parseExifFromBuffer(buffer);
+        if (rawExif) {
+          if (rawExif.lat !== null && rawExif.lng !== null) {
+            extractedLat = rawExif.lat;
+            extractedLng = rawExif.lng;
+          }
+          if (rawExif.date) extractedDate = rawExif.date;
+        }
+
+        // 2. 取れなかった場合（HEIC等）は ExifReader で補完
+        if ((extractedLat === null || extractedLng === null) && window.ExifReader) {
+          const tags = ExifReader.load(buffer);
           if (tags.GPSLatitude && tags.GPSLongitude) {
-            const lat = parseFloat(tags.GPSLatitude.description);
-            const lng = parseFloat(tags.GPSLongitude.description);
+            let lat = dmsToDecimal(tags.GPSLatitude);
+            let lng = dmsToDecimal(tags.GPSLongitude);
+            const latRef = (tags.GPSLatitudeRef && (tags.GPSLatitudeRef.value?.[0] || tags.GPSLatitudeRef.description)) || 'N';
+            const lngRef = (tags.GPSLongitudeRef && (tags.GPSLongitudeRef.value?.[0] || tags.GPSLongitudeRef.description)) || 'E';
+            if (String(latRef).startsWith('S')) lat = -Math.abs(lat);
+            if (String(lngRef).startsWith('W')) lng = -Math.abs(lng);
             if (!isNaN(lat) && !isNaN(lng)) {
-              document.getElementById('find-lat').value = lat.toFixed(6);
-              document.getElementById('find-lng').value = lng.toFixed(6);
-              foundInfo.push('GPS EXTRACTED');
+              extractedLat = lat;
+              extractedLng = lng;
             }
           }
-          const rawDate = (tags.DateTimeOriginal || tags.CreateDate || {}).description;
-          if (rawDate) {
-            const match = rawDate.match(/^(\d{4}):(\d{2}):(\d{2})/);
-            if (match) {
-              document.getElementById('find-date').value = `${match[1]}-${match[2]}-${match[3]}`;
-              foundInfo.push(`DATE ${match[1]}-${match[2]}-${match[3]}`);
-            }
+          if (!extractedDate) {
+            extractedDate = (tags.DateTimeOriginal || tags.CreateDate || {}).description || null;
           }
-          statusEl.textContent = foundInfo.length > 0 ? foundInfo.join(' // ') : 'IMAGE READY (NO EXIF GPS)';
+        }
+
+        let foundInfo = [];
+        if (extractedLat !== null && extractedLng !== null && !isNaN(extractedLat) && !isNaN(extractedLng)) {
+          document.getElementById('find-lat').value = extractedLat.toFixed(6);
+          document.getElementById('find-lng').value = extractedLng.toFixed(6);
+          foundInfo.push(`GPS (${extractedLat.toFixed(4)}, ${extractedLng.toFixed(4)})`);
+        }
+        if (extractedDate) {
+          const match = String(extractedDate).match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})/);
+          if (match) {
+            document.getElementById('find-date').value = `${match[1]}-${match[2]}-${match[3]}`;
+            foundInfo.push(`DATE ${match[1]}-${match[2]}-${match[3]}`);
+          }
+        }
+
+        if (foundInfo.length > 0) {
+          statusEl.style.color = '#34D399';
+          statusEl.textContent = foundInfo.join(' // ');
+        } else {
+          statusEl.style.color = '#FBBF24';
+          statusEl.textContent = 'NO EXIF GPS IN FILE (NOW GPS / MAP で指定可)';
         }
       } catch (err) {
-        statusEl.textContent = 'IMAGE READY';
+        statusEl.style.color = '#999999';
+        statusEl.textContent = 'IMAGE READY (NO EXIF)';
       }
 
       const compressed = await compressImage(file);
