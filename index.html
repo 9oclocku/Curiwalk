@@ -99,31 +99,19 @@
     .brand-block {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
     .brand-glyph {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: 1px solid var(--border-strong);
-      background: #1B1C1E;
+      border: 1.5px solid var(--border-strong);
+      background: #141416;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-    }
-
-    .brand-glyph::after {
-      content: '';
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-red);
-      box-shadow: 0 0 8px var(--accent-red);
+      flex-shrink: 0;
     }
 
     .brand-title-row {
@@ -557,18 +545,6 @@
       color: var(--text-primary);
     }
 
-    .empty-radar-icon::after {
-      content: '';
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-red);
-      box-shadow: 0 0 8px var(--accent-red);
-    }
-
     .empty-title {
       font-family: var(--font-dot);
       font-size: 17px;
@@ -660,6 +636,7 @@
       width: 100%;
       background: #080808;
       z-index: 1;
+      overflow: hidden;
     }
 
     .map-dark-mode .leaflet-tile-pane {
@@ -694,7 +671,6 @@
       justify-content: center;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
       color: var(--pin-color, #D71921);
-      transition: transform 0.2s;
     }
 
     .curi-pin.rare-pin {
@@ -800,6 +776,12 @@
       margin-top: 2px;
     }
 
+    .route-card-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     .route-metrics {
       display: flex;
       flex-wrap: wrap;
@@ -848,11 +830,40 @@
       margin-bottom: 10px;
     }
 
+    .route-scenery-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .route-scenery-strip img {
+      height: 92px;
+      width: auto;
+      min-width: 110px;
+      max-width: 165px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .route-finds-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+      display: block;
+    }
+
     .route-finds-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-top: 4px;
+      padding-top: 2px;
     }
 
     .route-find-mini {
@@ -1513,6 +1524,30 @@
       background: var(--bg-elevated);
     }
 
+    /* Lightbox for Scenery Photos */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-overlay img {
+      max-width: 100%;
+      max-height: 86dvh;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      object-fit: contain;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1543,9 +1578,10 @@
     <header class="app-header">
       <div class="brand-block">
         <div class="brand-glyph" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 512 512">
-            <path d="M 314 206 A 76 76 0 1 0 314 306" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
-            <g fill="#FFFFFF" transform="translate(256, 262) scale(0.62) translate(-264, -262)">
+          <!-- Enlarged "C" + Foot Logo (No Red Dot) -->
+          <svg width="28" height="28" viewBox="140 140 232 232">
+            <path d="M 326 196 A 88 88 0 1 0 326 316" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round"/>
+            <g fill="#FFFFFF" transform="translate(260, 260) scale(0.76) translate(-264, -262)">
               <path d="M 244 236 C 242 216, 282 214, 284 238 C 285 256, 276 268, 276 280 C 276 290, 282 298, 280 310 C 278 322, 250 322, 248 308 C 246 296, 252 288, 252 276 C 252 264, 245 252, 244 236 Z"/>
               <circle cx="241" cy="204" r="7.5"/>
               <circle cx="256" cy="196" r="8.5"/>
@@ -1881,11 +1917,11 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Log Walk Route -->
+  <!-- MODAL 5: Log / Edit Walk Route -->
   <div class="modal-backdrop" id="route-modal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <span class="modal-title">LOG EXPEDITION</span>
+        <span class="modal-title" id="route-modal-title">LOG EXPEDITION</span>
         <button class="modal-close" data-close="route-modal">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -1893,12 +1929,24 @@
         </button>
       </div>
       <div class="modal-body">
+        <input type="hidden" id="edit-route-id" />
+
         <div class="form-group">
-          <label class="form-label">GPX TRACK FILE (OPTIONAL)</label>
+          <label class="form-label">GPX TRACK FILE</label>
           <button type="button" class="gps-btn" id="pick-gpx-btn" style="width:100%; border-color:#38BDF8; color:#38BDF8;">IMPORT .GPX TRACK</button>
           <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
           <div class="exif-status" id="gpx-status">GPX読込で距離・時間・地図上の歩行軌跡を自動反映</div>
         </div>
+
+        <div class="form-group">
+          <label class="form-label">SCENERY / SNAPSHOTS</label>
+          <div class="photo-dropzone">
+            <div class="multi-thumb-strip" id="route-photo-strip" style="display:none;"></div>
+            <button type="button" class="gps-btn" id="btn-route-photos" style="width:100%;">+ ADD SCENERY PHOTOS</button>
+            <input type="file" id="route-photo-input" accept="image/*" multiple style="display:none;" />
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">ROUTE TITLE *</label>
           <input type="text" class="form-input" id="route-title-input" placeholder="例：今津湾〜周船寺川ループ" />
@@ -1928,6 +1976,11 @@
         <button type="button" class="submit-primary-btn" id="save-route-btn">SAVE EXPEDITION</button>
       </div>
     </div>
+  </div>
+
+  <!-- Lightbox for Scenery Preview -->
+  <div class="lightbox-overlay" id="lightbox-overlay">
+    <img id="lightbox-img" src="" alt="" />
   </div>
 
   <div class="toast" id="toast">SAVED</div>
@@ -1973,7 +2026,7 @@
     ];
 
     /* ============================================================
-       2. INDEXED-DB STORAGE ENGINE (BACKWARD COMPATIBLE)
+       2. INDEXED-DB STORAGE ENGINE
     ============================================================ */
     const DB_NAME = 'CuriwalkDB_v1';
     const DB_VERSION = 1;
@@ -2039,7 +2092,8 @@
       pendingImages: [],
       pendingRevisitImage: null,
       pendingGpxPoints: [],
-      mapLayerMode: 'DARK', // DARK | PALE | RELIEF | PHOTO
+      pendingRouteImages: [],
+      mapLayerMode: 'DARK',
       fogEnabled: true
     };
 
@@ -2226,7 +2280,7 @@
     }
 
     /* ============================================================
-       5. MAP (RADAR): LAYERS, FOG OF WORLD, GPX TRACKS & SPIDERFY
+       5. MAP (RADAR): LAYERS, SEAMLESS OVERSCAN FOG & GPX TRACKS
     ============================================================ */
     const GSI_LAYERS = {
       DARK: {
@@ -2251,7 +2305,7 @@
       }
     };
 
-    // Fog of World Custom Canvas Layer
+    // Seamless Overscan Fog of World Canvas Layer (Updates continuously on drag/move)
     const FogCanvasLayer = L.Layer.extend({
       onAdd: function(map) {
         this._map = map;
@@ -2260,32 +2314,41 @@
         this._canvas.style.position = 'absolute';
         this._canvas.style.zIndex = '350';
         map.getPanes().overlayPane.appendChild(this._canvas);
-        map.on('moveend zoomend resize', this._redraw, this);
+        map.on('move zoom moveend zoomend resize', this._redraw, this);
         this._redraw();
       },
       onRemove: function(map) {
         L.DomUtil.remove(this._canvas);
-        map.off('moveend zoomend resize', this._redraw, this);
+        map.off('move zoom moveend zoomend resize', this._redraw, this);
       },
       _redraw: function() {
         if (!this._map) return;
         const size = this._map.getSize();
-        const topLeft = this._map.containerPointToLayerPoint([0, 0]);
+        // Overscan by 30% on all sides so dragging never exposes canvas edges
+        const padX = Math.round(size.x * 0.3);
+        const padY = Math.round(size.y * 0.3);
+        const totalW = size.x + padX * 2;
+        const totalH = size.y + padY * 2;
+
+        const topLeft = this._map.containerPointToLayerPoint([-padX, -padY]);
         L.DomUtil.setPosition(this._canvas, topLeft);
-        this._canvas.width = size.x;
-        this._canvas.height = size.y;
+        this._canvas.width = totalW;
+        this._canvas.height = totalH;
 
         const ctx = this._canvas.getContext('2d');
-        ctx.clearRect(0, 0, size.x, size.y);
+        ctx.clearRect(0, 0, totalW, totalH);
 
         // Dark unexplored fog overlay
         ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-        ctx.fillRect(0, 0, size.x, size.y);
+        ctx.fillRect(0, 0, totalW, totalH);
 
-        // Subtle dot grid inside fog
+        // World-anchored dot grid inside fog
+        const originPx = this._map.getPixelOrigin();
+        const offsetX = (originPx.x - padX) % 24;
+        const offsetY = (originPx.y - padY) % 24;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-        for (let x = 0; x < size.x; x += 24) {
-          for (let y = 0; y < size.y; y += 24) {
+        for (let x = -offsetX; x < totalW; x += 24) {
+          for (let y = -offsetY; y < totalH; y += 24) {
             ctx.fillRect(x, y, 1.5, 1.5);
           }
         }
@@ -2298,12 +2361,15 @@
 
         const punchCircle = (lat, lng, radius) => {
           const pt = this._map.latLngToContainerPoint([lat, lng]);
-          const grad = ctx.createRadialGradient(pt.x, pt.y, radius * 0.45, pt.x, pt.y, radius);
+          const cx = pt.x + padX;
+          const cy = pt.y + padY;
+          if (cx + radius < 0 || cx - radius > totalW || cy + radius < 0 || cy - radius > totalH) return;
+          const grad = ctx.createRadialGradient(cx, cy, radius * 0.45, cx, cy, radius);
           grad.addColorStop(0, 'rgba(0,0,0,1)');
           grad.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
           ctx.fill();
         };
 
@@ -2394,35 +2460,14 @@
         }
       });
 
-      // 2. Collect Valid Find Points & Resolve Overlapping (Spiderfy offset)
-      const validFinds = [];
+      // 2. Plot Exact Find Coordinates (No artificial offset)
       state.finds.forEach(item => {
         const lat = parseFloat(item.lat);
         const lng = parseFloat(item.lng);
-        if (!isNaN(lat) && !isNaN(lng) && (Math.abs(lat) > 0.0001 || Math.abs(lng) > 0.0001)) {
-          validFinds.push({ item, lat, lng });
-          coords.push([lat, lng]);
-        }
-      });
+        if (isNaN(lat) || isNaN(lng)) return;
+        if (Math.abs(lat) <= 0.0001 && Math.abs(lng) <= 0.0001) return;
+        coords.push([lat, lng]);
 
-      // Group nearby points within ~35m and spread them radially
-      const placed = [];
-      validFinds.forEach((entry) => {
-        const neighbors = placed.filter(p =>
-          Math.abs(p.origLat - entry.lat) < 0.00035 && Math.abs(p.origLng - entry.lng) < 0.00035
-        );
-        let drawLat = entry.lat;
-        let drawLng = entry.lng;
-        if (neighbors.length > 0) {
-          const angle = (neighbors.length * (2 * Math.PI)) / 5;
-          const offset = 0.00022;
-          drawLat += Math.sin(angle) * offset;
-          drawLng += Math.cos(angle) * offset;
-        }
-        placed.push({ ...entry, origLat: entry.lat, origLng: entry.lng, drawLat, drawLng });
-      });
-
-      placed.forEach(({ item, drawLat, drawLng }) => {
         const g = getGenreById(item.genreId);
         const imgs = getItemImages(item);
         const isRare = (item.rarity || 1) >= 4;
@@ -2435,7 +2480,7 @@
           iconAnchor: [size / 2, size / 2]
         });
 
-        const marker = L.marker([drawLat, drawLng], { icon: customIcon });
+        const marker = L.marker([lat, lng], { icon: customIcon });
         marker.bindPopup(`
           <div>
             <div style="font-family:var(--font-mono); font-size:9px; color:${g.color};">${escapeHtml(g.name)} // LV.${item.rarity || 1}</div>
@@ -2465,7 +2510,7 @@
     };
 
     /* ============================================================
-       6. ROUTES LIST RENDERING
+       6. ROUTES LIST RENDERING (WITH SCENERY & EDIT)
     ============================================================ */
     function renderRoutesList() {
       const container = document.getElementById('routes-list');
@@ -2475,7 +2520,7 @@
         container.innerHTML = `
           <div class="empty-state">
             <div class="empty-title">NO EXPEDITIONS LOGGED</div>
-            <p class="empty-desc">歩いた距離・時間・GPX軌跡・聴いていたポッドキャストを「+ LOG WALK」から記録できます。</p>
+            <p class="empty-desc">歩いた距離・時間・GPX軌跡・風景写真・聴いていたポッドキャストを「+ LOG WALK」から記録できます。</p>
           </div>
         `;
         return;
@@ -2485,18 +2530,28 @@
         const logNo = String(sorted.length - idx).padStart(2, '0');
         const relatedFinds = state.finds.filter(f => f.date === r.date);
         const hasGpx = Array.isArray(r.trackPoints) && r.trackPoints.length > 1;
+        const scenery = Array.isArray(r.images) ? r.images : [];
+
+        const sceneryHtml = scenery.length > 0
+          ? `<div class="route-scenery-strip">
+              ${scenery.map(src => `<img src="${src}" alt="Scenery" loading="lazy" onclick="window.__openLightbox(this.src)" />`).join('')}
+            </div>`
+          : '';
 
         const findsHtml = relatedFinds.length > 0
-          ? `<div class="route-finds-strip">
-              ${relatedFinds.map(f => {
-                const imgs = getItemImages(f);
-                return `
-                  <div class="route-find-mini" onclick="window.__openDetailFromMap('${f.id}')">
-                    ${imgs[0] ? `<img src="${imgs[0]}" alt="" />` : ''}
-                    <span>${escapeHtml(f.title)}</span>
-                  </div>
-                `;
-              }).join('')}
+          ? `<div>
+              <span class="route-finds-label">DISCOVERIES ON THIS DAY (${relatedFinds.length})</span>
+              <div class="route-finds-strip">
+                ${relatedFinds.map(f => {
+                  const imgs = getItemImages(f);
+                  return `
+                    <div class="route-find-mini" onclick="window.__openDetailFromMap('${f.id}')">
+                      ${imgs[0] ? `<img src="${imgs[0]}" alt="" />` : ''}
+                      <span>${escapeHtml(f.title)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
             </div>`
           : '';
 
@@ -2507,11 +2562,18 @@
                 <div class="route-no">EXPEDITION #${logNo} // ${r.date || '----/--/--'} ${hasGpx ? '// GPX TRACK' : ''}</div>
                 <div class="route-title">${escapeHtml(r.title)}</div>
               </div>
-              <button class="icon-sq-btn" onclick="window.__deleteRoute('${r.id}')" title="削除">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-              </button>
+              <div class="route-card-actions">
+                <button class="icon-sq-btn" onclick="window.__editRoute('${r.id}')" title="編集">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                  </svg>
+                </button>
+                <button class="icon-sq-btn" onclick="window.__deleteRoute('${r.id}')" title="削除">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="route-metrics">
               <span>DIST: <strong>${parseFloat(r.distance || 0).toFixed(1)} km</strong></span>
@@ -2524,11 +2586,23 @@
                 <span>${escapeHtml(r.soundtrack)}</span>
               </div>` : ''}
             ${r.note ? `<p class="route-note">${escapeHtml(r.note)}</p>` : ''}
+            ${sceneryHtml}
             ${findsHtml}
           </div>
         `;
       }).join('');
     }
+
+    window.__openLightbox = function(src) {
+      const ov = document.getElementById('lightbox-overlay');
+      document.getElementById('lightbox-img').src = src;
+      ov.classList.add('open');
+    };
+
+    window.__editRoute = function(id) {
+      const r = state.routes.find(x => x.id === id);
+      if (r) openRouteModal(r);
+    };
 
     window.__deleteRoute = async function(id) {
       if (!confirm('このおさんぽ履歴を削除しますか？')) return;
@@ -2598,7 +2672,7 @@
     };
 
     /* ============================================================
-       8. MODALS: FIND (MULTI-PHOTO), DETAIL (REVISIT), GENRE, ROUTE (GPX)
+       8. MODALS: FIND, DETAIL, REVISIT, GENRE, ROUTE
     ============================================================ */
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -2611,6 +2685,10 @@
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) backdrop.classList.remove('open');
       });
+    });
+
+    document.getElementById('lightbox-overlay').addEventListener('click', () => {
+      document.getElementById('lightbox-overlay').classList.remove('open');
     });
 
     function populateGenreSelect(selectedId) {
@@ -2672,7 +2750,6 @@
       document.getElementById('find-lng').value = existingItem ? (existingItem.lng || '') : (presetCoords ? presetCoords.lng : '');
       document.getElementById('find-date').value = existingItem ? (existingItem.date || todayStr()) : todayStr();
 
-      // Migrate legacy visual note if present
       const legacyNote = existingItem && existingItem.visual ? `[観察メモ] ${existingItem.visual}\n` : '';
       document.getElementById('find-identity').value = existingItem ? (existingItem.identity || '') : '';
       document.getElementById('find-trivia').value = existingItem ? (legacyNote + (existingItem.trivia || '')) : '';
@@ -2708,7 +2785,7 @@
       const galleryHtml = imgs.length > 0
         ? `<div class="detail-gallery-wrap">
             <div class="detail-carousel">
-              ${imgs.map(src => `<img src="${src}" alt="${escapeHtml(item.title)}" />`).join('')}
+              ${imgs.map(src => `<img src="${src}" alt="${escapeHtml(item.title)}" onclick="window.__openLightbox(this.src)" />`).join('')}
             </div>
             ${imgs.length > 1 ? `<span class="gallery-counter">${imgs.length} PHOTOS (SWIPE)</span>` : ''}
           </div>`
@@ -2728,7 +2805,7 @@
                   <span>${rv.date || '----/--/--'}</span>
                   <span style="cursor:pointer; color:#777;" onclick="window.__deleteRevisit('${item.id}', ${rIdx})">✕</span>
                 </div>
-                ${rv.image ? `<img src="${rv.image}" class="revisit-img" alt="" />` : ''}
+                ${rv.image ? `<img src="${rv.image}" class="revisit-img" alt="" onclick="window.__openLightbox(this.src)" />` : ''}
                 ${rv.note ? `<div class="note-block-text" style="font-size:12px;">${escapeHtml(rv.note)}</div>` : ''}
               </div>
             `).join('')
@@ -2836,6 +2913,54 @@
       renderDexGrid();
       showToast('REVISIT REMOVED');
     };
+
+    /* Route Modal (New & Edit + Scenery Photos) */
+    function renderRoutePhotoStrip() {
+      const strip = document.getElementById('route-photo-strip');
+      if (state.pendingRouteImages.length === 0) {
+        strip.style.display = 'none';
+        strip.innerHTML = '';
+        return;
+      }
+      strip.style.display = 'flex';
+      strip.innerHTML = state.pendingRouteImages.map((src, idx) => `
+        <div class="multi-thumb-item">
+          <img src="${src}" alt="" />
+          <button type="button" class="thumb-del-btn" onclick="event.stopPropagation(); window.__removeRoutePhoto(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.__removeRoutePhoto = function(idx) {
+      state.pendingRouteImages.splice(idx, 1);
+      renderRoutePhotoStrip();
+    };
+
+    function openRouteModal(existingRoute = null) {
+      document.getElementById('route-modal-title').textContent = existingRoute ? 'EDIT EXPEDITION' : 'LOG EXPEDITION';
+      document.getElementById('edit-route-id').value = existingRoute ? existingRoute.id : '';
+      document.getElementById('route-title-input').value = existingRoute ? existingRoute.title : '';
+      document.getElementById('route-date-input').value = existingRoute ? (existingRoute.date || todayStr()) : todayStr();
+      document.getElementById('route-dist-input').value = existingRoute ? (existingRoute.distance || '') : '';
+      document.getElementById('route-dur-input').value = existingRoute ? (existingRoute.duration || '') : '';
+      document.getElementById('route-soundtrack-input').value = existingRoute ? (existingRoute.soundtrack || '') : '';
+      document.getElementById('route-note-input').value = existingRoute ? (existingRoute.note || '') : '';
+
+      state.pendingGpxPoints = existingRoute && Array.isArray(existingRoute.trackPoints) ? [...existingRoute.trackPoints] : [];
+      state.pendingRouteImages = existingRoute && Array.isArray(existingRoute.images) ? [...existingRoute.images] : [];
+      renderRoutePhotoStrip();
+
+      const gpxSt = document.getElementById('gpx-status');
+      if (state.pendingGpxPoints.length > 1) {
+        gpxSt.style.color = '#34D399';
+        gpxSt.textContent = `GPX TRACK SAVED (${state.pendingGpxPoints.length} PTS)`;
+      } else {
+        gpxSt.style.color = '#999999';
+        gpxSt.textContent = 'GPX読込で距離・時間・地図上の歩行軌跡を自動反映';
+      }
+
+      openModal('route-modal');
+    }
 
     /* Genre Modal */
     let selectedGenreColor = SWATCH_COLORS[0];
@@ -3161,7 +3286,6 @@
       }
     }
 
-    // GPX Parser & Haversine Distance Calculator
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -3190,7 +3314,7 @@
         let startTime = null;
         let endTime = null;
 
-        trkpts.forEach((pt, i) => {
+        trkpts.forEach((pt) => {
           const lat = parseFloat(pt.getAttribute('lat'));
           const lon = parseFloat(pt.getAttribute('lon'));
           if (!isNaN(lat) && !isNaN(lon)) {
@@ -3210,7 +3334,6 @@
           }
         });
 
-        // Downsample if huge (> 800 points) for fast rendering
         const step = Math.max(1, Math.floor(points.length / 800));
         state.pendingGpxPoints = points.filter((_, idx) => idx % step === 0 || idx === points.length - 1);
 
@@ -3293,7 +3416,6 @@
         renderDexGrid();
       });
 
-      // RADAR Controls: Fog Toggle & 4-Layer Cycle
       document.getElementById('map-fog-btn').addEventListener('click', (e) => {
         state.fogEnabled = !state.fogEnabled;
         e.target.textContent = state.fogEnabled ? 'FOG: ON' : 'FOG: OFF';
@@ -3519,20 +3641,8 @@
         showToast('GENRE SAVED');
       });
 
-      // Route & GPX Events
-      document.getElementById('open-route-modal-btn').addEventListener('click', () => {
-        document.getElementById('route-title-input').value = '';
-        document.getElementById('route-date-input').value = todayStr();
-        document.getElementById('route-dist-input').value = '';
-        document.getElementById('route-dur-input').value = '';
-        document.getElementById('route-soundtrack-input').value = '';
-        document.getElementById('route-note-input').value = '';
-        state.pendingGpxPoints = [];
-        const gpxSt = document.getElementById('gpx-status');
-        gpxSt.style.color = '#999999';
-        gpxSt.textContent = 'GPX読込で距離・時間・地図上の歩行軌跡を自動反映';
-        openModal('route-modal');
-      });
+      // Route, GPX & Scenery Events
+      document.getElementById('open-route-modal-btn').addEventListener('click', () => openRouteModal());
 
       document.getElementById('pick-gpx-btn').addEventListener('click', () => document.getElementById('gpx-file-input').click());
       document.getElementById('gpx-file-input').addEventListener('change', (e) => {
@@ -3542,35 +3652,57 @@
         }
       });
 
+      document.getElementById('btn-route-photos').addEventListener('click', () => document.getElementById('route-photo-input').click());
+      document.getElementById('route-photo-input').addEventListener('change', async (e) => {
+        if (!e.target.files || e.target.files.length === 0) return;
+        for (const file of Array.from(e.target.files)) {
+          const compressed = await compressBlob(file);
+          state.pendingRouteImages.push(compressed);
+        }
+        renderRoutePhotoStrip();
+        e.target.value = '';
+      });
+
       document.getElementById('save-route-btn').addEventListener('click', async () => {
         const title = document.getElementById('route-title-input').value.trim();
         if (!title) {
           alert('ルート名を入力してください。');
           return;
         }
+        const editId = document.getElementById('edit-route-id').value;
+        const existing = editId ? state.routes.find(r => r.id === editId) : null;
+
         const route = {
-          id: `route-${Date.now()}`,
+          id: editId || `route-${Date.now()}`,
           title,
           date: document.getElementById('route-date-input').value || todayStr(),
           distance: parseFloat(document.getElementById('route-dist-input').value) || 0,
           duration: document.getElementById('route-dur-input').value.trim(),
           soundtrack: document.getElementById('route-soundtrack-input').value.trim(),
           note: document.getElementById('route-note-input').value.trim(),
+          images: [...state.pendingRouteImages],
           trackPoints: [...state.pendingGpxPoints],
-          createdAt: Date.now()
+          createdAt: existing ? existing.createdAt : Date.now()
         };
+
         await dbPut('routes', route);
-        state.routes.push(route);
+        if (existing) {
+          const idx = state.routes.findIndex(r => r.id === editId);
+          state.routes[idx] = route;
+        } else {
+          state.routes.push(route);
+        }
+
         closeModal('route-modal');
         refreshAllViews();
-        showToast('EXPEDITION LOGGED');
+        showToast(existing ? 'EXPEDITION UPDATED' : 'EXPEDITION LOGGED');
       });
 
       // Backup & Reset
       document.getElementById('export-json-btn').addEventListener('click', () => {
         const payload = {
           app: 'Curiwalk',
-          version: '1.2',
+          version: '1.2.1',
           exportedAt: new Date().toISOString(),
           genres: state.genres,
           finds: state.finds,
