@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Curiwalk</title>
+
+  <!-- Google Fonts: Nothing OS inspired Dot Matrix + Monospace + Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- ExifReader (GPS & Date Extraction) -->
+  <script src="https://cdn.jsdelivr.net/npm/exifreader@4.21.1/dist/exif-reader.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #000000;
+      --bg-surface: #0D0D0D;
+      --bg-elevated: #161616;
+      --bg-card: #111111;
+      --border-subtle: #242424;
+      --border-strong: #383838;
+      --text-primary: #FFFFFF;
+      --text-secondary: #999999;
+      --text-muted: #555555;
+      --accent-red: #D71921;
+      --accent-red-dim: rgba(215, 25, 33, 0.16);
+      --font-dot: 'DotGothic16', 'Space Mono', monospace;
+      --font-mono: 'Space Mono', monospace;
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--bg-base);
+      position: relative;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-glyph {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at 30% 30%, #1f1f1f, #090909);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .brand-glyph::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      box-shadow: 0 0 8px var(--accent-red);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-name {
+      font-family: var(--font-dot);
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .os-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      letter-spacing: 0.08em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-secondary);
+      letter-spacing: 0.14em;
+      margin-top: 3px;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px 9px;
+      text-align: right;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--text-secondary);
+      letter-spacing: 0.1em;
+      display: block;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-val.accent {
+      color: var(--accent-red);
+    }
+
+    /* Main Content Viewport */
+    .main-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 96px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 3px;
+    }
+
+    /* Search & Filter Bar */
+    .filter-section {
+      padding: 10px 16px 8px;
+      background: var(--bg-base);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 8px 12px 8px 34px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .sort-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 0 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .sort-btn:active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Genre Chips */
+    .genre-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .genre-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .genre-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .genre-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .genre-chip.active {
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border-color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .genre-manage-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .genre-manage-chip:hover, .genre-manage-chip:active {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    /* Grid Cards */
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .dex-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+      position: relative;
+    }
+
+    .dex-card:active {
+      transform: scale(0.98);
+      border-color: var(--border-strong);
+    }
+
+    .card-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #080808;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-no-photo {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+      background-image: radial-gradient(#222 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+
+    .card-no-photo span {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+
+    .card-dex-no {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .card-rarity {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 6px;
+      border-radius: 6px;
+      display: flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .rarity-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .rarity-dot.on {
+      background: var(--accent-red);
+      box-shadow: 0 0 4px var(--accent-red);
+    }
+
+    .card-body {
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .card-genre-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .card-genre-tag .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    /* Empty State (Nothing OS Matrix Style) */
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: 20px;
+      padding: 36px 20px;
+      text-align: center;
+      background-color: var(--bg-surface);
+      background-image: radial-gradient(#1f1f1f 1px, transparent 1px);
+      background-size: 14px 14px;
+      margin-top: 8px;
+    }
+
+    .empty-radar-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-base);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      position: relative;
+      color: var(--text-primary);
+    }
+
+    .empty-radar-icon::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      box-shadow: 0 0 8px var(--accent-red);
+    }
+
+    .empty-title {
+      font-family: var(--font-dot);
+      font-size: 17px;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 280px;
+      margin: 0 auto 18px;
+    }
+
+    .empty-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent-red);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .empty-cta:active {
+      transform: scale(0.96);
+    }
+
+    /* Map (RADAR) View */
+    .radar-toolbar {
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .radar-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      flex-shrink: 0;
+    }
+
+    .radar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-pill-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+    }
+
+    .mini-pill-btn:active {
+      background: var(--text-primary);
+      color: var(--bg-base);
+    }
+
+    #main-map {
+      flex: 1;
+      width: 100%;
+      background: #080808;
+      z-index: 1;
+    }
+
+    /* Dark Filter for GSI Map Tiles */
+    .map-dark-mode .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(105%) saturate(35%);
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(0, 0, 0, 0.75) !important;
+      color: #777 !important;
+      font-family: var(--font-mono) !important;
+      font-size: 9px !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: #aaa !important;
+    }
+
+    .leaflet-control-zoom a {
+      background: #111 !important;
+      color: #fff !important;
+      border-color: #333 !important;
+    }
+
+    /* Custom Marker */
+    .curi-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #000000;
+      border: 2px solid var(--pin-color, #D71921);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      color: var(--pin-color, #D71921);
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      background: #111111 !important;
+      color: #FFFFFF !important;
+      border: 1px solid #333333 !important;
+      border-radius: 14px !important;
+      padding: 0 !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    .leaflet-popup-tip {
+      background: #111111 !important;
+    }
+
+    .leaflet-popup-content {
+      margin: 12px !important;
+      min-width: 185px;
+    }
+
+    .popup-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 4px 0 6px;
+    }
+
+    .popup-open-btn {
+      width: 100%;
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border: none;
+      border-radius: 8px;
+      padding: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Routes View */
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+    }
+
+    .action-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .route-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .route-no {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-red);
+      letter-spacing: 0.08em;
+    }
+
+    .route-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .route-metrics {
+      display: flex;
+      gap: 12px;
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .route-metrics span strong {
+      color: var(--text-primary);
+    }
+
+    .route-metrics span {
+      color: var(--text-secondary);
+    }
+
+    .route-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .route-finds-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 4px;
+    }
+
+    .route-find-mini {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 5px 9px 5px 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .route-find-mini img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .route-find-mini span {
+      font-size: 11px;
+      font-weight: 500;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* System / Settings View */
+    .sys-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .sys-panel-title {
+      font-family: var(--font-dot);
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sys-panel-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .genre-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      margin-bottom: 7px;
+    }
+
+    .genre-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .genre-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-base);
+    }
+
+    .genre-item-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icon-sq-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-sq-btn:active {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .icon-sq-btn.danger:active {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    .sys-btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sys-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .sys-btn:active {
+      background: var(--bg-elevated);
+    }
+
+    .sys-btn.danger {
+      border-color: rgba(215, 25, 33, 0.45);
+      color: var(--accent-red);
+    }
+
+    /* Floating Action Button */
+    .fab-add {
+      position: absolute;
+      right: 16px;
+      bottom: calc(74px + var(--safe-bottom));
+      background: var(--accent-red);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(215, 25, 33, 0.45);
+      cursor: pointer;
+      z-index: 25;
+      transition: transform 0.15s;
+    }
+
+    .fab-add:active {
+      transform: scale(0.95);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: calc(62px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(8, 8, 8, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 20px;
+      height: 2px;
+      background: var(--accent-red);
+      border-radius: 0 0 2px 2px;
+    }
+
+    .nav-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92dvh;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-family: var(--font-dot);
+      font-size: 16px;
+      letter-spacing: 0.06em;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 18px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .inline-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-red);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--text-primary);
+    }
+
+    .form-textarea {
+      min-height: 70px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .photo-dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg-base);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-preview-img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: none;
+      margin-bottom: 8px;
+    }
+
+    .exif-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .coord-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .gps-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rarity-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .rarity-opt {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .rarity-opt.selected {
+      border-color: var(--accent-red);
+      color: var(--text-primary);
+      background: var(--accent-red-dim);
+    }
+
+    .submit-primary-btn {
+      width: 100%;
+      background: var(--accent-red);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Detail View Elements */
+    .detail-hero-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .detail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .detail-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-base);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detail-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .note-block {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+
+    .note-block-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--accent-red);
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .note-block-text {
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    #detail-mini-map {
+      width: 100%;
+      height: 150px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-top: 8px;
+      z-index: 1;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-outline {
+      flex: 1;
+      padding: 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-danger-outline {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 25, 33, 0.5);
+      background: var(--bg-base);
+      color: var(--accent-red);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Color & Icon Picker Grid in Genre Modal */
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-swatch.selected {
+      border-color: #FFFFFF;
+      transform: scale(1.12);
+    }
+
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .icon-choice {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-choice.selected {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text-primary);
+      color: var(--bg-base);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-glyph" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="2 2"/>
+            <polygon points="12,6 15,14 12,12 9,14" fill="#FFFFFF" stroke="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">Curiwalk</span>
+            <span class="os-badge">OS 1.0</span>
+          </div>
+          <div class="brand-sub">CURIOSITY FIELD LOG</div>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-pill">
+          <span class="stat-label">DIST</span>
+          <span class="stat-val" id="stat-dist">0.0 km</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">INDEX</span>
+          <span class="stat-val accent" id="stat-count">00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Viewport -->
+    <main class="main-viewport">
+      <!-- TAB 1: INDEX (図鑑) -->
+      <section class="tab-view active" id="view-index">
+        <div class="filter-section">
+          <div class="search-row">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+              </svg>
+              <input type="text" class="search-input" id="search-input" placeholder="キーワード・メモを検索..." />
+            </div>
+            <button class="sort-btn" id="sort-toggle-btn" title="並び替え">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M6 12h12M10 18h4"/>
+              </svg>
+              <span id="sort-label">NEW</span>
+            </button>
+          </div>
+          <div class="genre-strip" id="genre-strip"></div>
+        </div>
+
+        <div class="scroll-area" id="index-scroll">
+          <div class="dex-grid" id="dex-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RADAR (マップ) -->
+      <section class="tab-view" id="view-radar">
+        <div class="radar-toolbar">
+          <div class="radar-hint">
+            <span class="pulse-dot"></span>
+            <span>TAP MAP TO PIN</span>
+          </div>
+          <div class="radar-actions">
+            <button class="mini-pill-btn" id="map-style-btn">STYLE: DARK</button>
+            <button class="mini-pill-btn" id="map-fit-btn">FIT ALL</button>
+          </div>
+        </div>
+        <div id="main-map" class="map-dark-mode"></div>
+      </section>
+
+      <!-- TAB 3: ROUTES (おさんぽ履歴) -->
+      <section class="tab-view" id="view-routes">
+        <div class="scroll-area">
+          <div class="section-header-row">
+            <span class="section-label">EXPEDITION LOGS</span>
+            <button class="action-pill" id="open-route-modal-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              LOG WALK
+            </button>
+          </div>
+          <div id="routes-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYSTEM (設定・ジャンル管理・バックアップ) -->
+      <section class="tab-view" id="view-system">
+        <div class="scroll-area">
+          <div class="sys-panel">
+            <div class="sys-panel-title">
+              <span>GENRE MANAGER</span>
+              <button class="action-pill" id="sys-add-genre-btn">+ NEW GENRE</button>
+            </div>
+            <p class="sys-panel-desc">図鑑のジャンルを自由に追加・編集・並び替えできます。</p>
+            <div id="sys-genre-list"></div>
+          </div>
+
+          <div class="sys-panel">
+            <div class="sys-panel-title"><span>DATA ARCHIVE</span></div>
+            <p class="sys-panel-desc">写真・図鑑・散歩ルートは端末ブラウザ内（IndexedDB）に保存されます。機種変更やキャッシュ削除に備えてJSONで書き出しできます。</p>
+            <div class="sys-btn-row">
+              <button class="sys-btn" id="export-json-btn">
+                <span>EXPORT BACKUP (.JSON)</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </button>
+              <button class="sys-btn" id="import-json-btn">
+                <span>IMPORT BACKUP (.JSON)</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </button>
+              <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" />
+              <button class="sys-btn danger" id="reset-all-btn">
+                <span>ERASE ALL LOCAL DATA</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating Action Button -->
+      <button class="fab-add" id="fab-log-find">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>LOG FIND</span>
+      </button>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="index">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span class="nav-label">INDEX</span>
+      </button>
+      <button class="nav-item" data-tab="radar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+        </svg>
+        <span class="nav-label">RADAR</span>
+      </button>
+      <button class="nav-item" data-tab="routes">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/>
+          <path d="M8.2 16.5C11 14 13 10 15.8 7.5" stroke-dasharray="2.5 2.5"/>
+        </svg>
+        <span class="nav-label">ROUTES</span>
+      </button>
+      <button class="nav-item" data-tab="system">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.5" fill="#080808"/>
+          <line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.5" fill="#080808"/>
+        </svg>
+        <span class="nav-label">SYSTEM</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: Add / Edit Find -->
+  <div class="modal-backdrop" id="find-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="find-modal-title">NEW DISCOVERY</span>
+        <button class="modal-close" data-close="find-modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-find-id" />
+
+        <div class="form-group">
+          <label class="form-label">PHOTO (EXIF GPS & DATE AUTO-READ)</label>
+          <div class="photo-dropzone" id="photo-dropzone">
+            <img id="photo-preview" class="photo-preview-img" alt="Preview" />
+            <div id="photo-placeholder">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.6" style="margin-bottom:4px;">
+                <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/>
+              </svg>
+              <div style="font-size:12px; color:#ccc;">タップして写真を選択 / 撮影</div>
+            </div>
+            <div class="exif-status" id="exif-status">NO IMAGE SELECTED</div>
+          </div>
+          <input type="file" id="photo-file-input" accept="image/*" style="display:none;" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">TITLE / NAME *</label>
+          <input type="text" class="form-input" id="find-title" placeholder="例：多連式防潮水門、黄色い境界標..." />
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" style="margin:0;">GENRE</label>
+            <button type="button" class="inline-link-btn" id="quick-add-genre-btn">+ ADD / EDIT GENRE</button>
+          </div>
+          <select class="form-select" id="find-genre"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">RARITY LEVEL</label>
+          <div class="rarity-selector" id="rarity-selector">
+            <div class="rarity-opt" data-val="1">LV.1</div>
+            <div class="rarity-opt selected" data-val="2">LV.2</div>
+            <div class="rarity-opt" data-val="3">LV.3</div>
+            <div class="rarity-opt" data-val="4">LV.4</div>
+            <div class="rarity-opt" data-val="5">LV.5</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">COORDINATES (LAT / LNG)</label>
+          <div class="coord-row">
+            <input type="number" step="any" class="form-input" id="find-lat" placeholder="緯度 (33.58...)" />
+            <input type="number" step="any" class="form-input" id="find-lng" placeholder="経度 (130.26...)" />
+            <button type="button" class="gps-btn" id="use-current-gps-btn">NOW GPS</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">DATE</label>
+          <input type="date" class="form-input" id="find-date" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">01 // VISUAL OBSERVATION (見た目の特徴)</label>
+          <textarea class="form-textarea" id="find-visual" placeholder="形、色、構造、生えている場所など..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">02 // IDENTITY & ROLE (正体・仕組み)</label>
+          <textarea class="form-textarea" id="find-identity" placeholder="正式名称、何のためにあるのか..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">03 // CURIOSITY TRIVIA (へぇ〜と思った豆知識)</label>
+          <textarea class="form-textarea" id="find-trivia" placeholder="由来、歴史、意外な性質など..."></textarea>
+        </div>
+
+        <button type="button" class="submit-primary-btn" id="save-find-btn">SAVE TO INDEX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Detail View -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="detail-dex-code">INDEX #001</span>
+        <button class="modal-close" data-close="detail-modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Genre Editor -->
+  <div class="modal-backdrop" id="genre-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="genre-modal-title">GENRE EDITOR</span>
+        <button class="modal-close" data-close="genre-modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-genre-id" />
+        <div class="form-group">
+          <label class="form-label">GENRE NAME *</label>
+          <input type="text" class="form-input" id="genre-name-input" placeholder="例：インフラ・土木、野草、建築..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ACCENT DOT COLOR</label>
+          <div class="swatch-row" id="genre-color-swatches"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">GEOMETRIC ICON</label>
+          <div class="icon-picker-grid" id="genre-icon-grid"></div>
+        </div>
+        <button type="button" class="submit-primary-btn" id="save-genre-btn">SAVE GENRE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Log Walk Route -->
+  <div class="modal-backdrop" id="route-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">LOG EXPEDITION</span>
+        <button class="modal-close" data-close="route-modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">ROUTE TITLE *</label>
+          <input type="text" class="form-input" id="route-title-input" placeholder="例：今津湾〜周船寺川ループ" />
+        </div>
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="form-label">DATE</label>
+            <input type="date" class="form-input" id="route-date-input" />
+          </div>
+          <div>
+            <label class="form-label">DISTANCE (KM)</label>
+            <input type="number" step="0.1" class="form-input" id="route-dist-input" placeholder="7.6" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">DURATION</label>
+          <input type="text" class="form-input" id="route-dur-input" placeholder="例：1時間38分" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">FIELD NOTES</label>
+          <textarea class="form-textarea" id="route-note-input" placeholder="歩いたコースの感想や気づき..."></textarea>
+        </div>
+        <button type="button" class="submit-primary-btn" id="save-route-btn">SAVE EXPEDITION</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">SAVED</div>
+
+  <script>
+    /* ============================================================
+       0. DYNAMIC PWA ICON & MANIFEST (NOTHING OS STYLE)
+    ============================================================ */
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#000000"/>
+        <circle cx="256" cy="256" r="176" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-dasharray="16 16"/>
+        <circle cx="256" cy="256" r="96" fill="none" stroke="#444444" stroke-width="8"/>
+        <polygon points="256,120 302,292 256,256 210,292" fill="#FFFFFF"/>
+        <circle cx="386" cy="126" r="28" fill="#D71921"/>
+      </svg>`;
+      const encodedIcon = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = encodedIcon;
+      document.head.appendChild(appleIcon);
+
+      const favIcon = document.createElement('link');
+      favIcon.rel = 'icon';
+      favIcon.type = 'image/svg+xml';
+      favIcon.href = encodedIcon;
+      document.head.appendChild(favIcon);
+
+      const manifest = {
+        name: 'Curiwalk — Curiosity Field Log',
+        short_name: 'Curiwalk',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#000000',
+        theme_color: '#000000',
+        icons: [
+          { src: encodedIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+
+    /* ============================================================
+       1. GEOMETRIC ICON LIBRARY & DEFAULT GENRES (0 ITEMS START)
+    ============================================================ */
+    const ICON_LIB = {
+      gate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V6h16v14M9 6v14M15 6v14M2 11h20"/></svg>',
+      leaf: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M12 14c-4 0-6-3-6-6 3 0 6 2 6 6zm0-4c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
+      marker: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>',
+      wave: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 10c3-3 5-3 8 0s5 3 8 0 4-3 4-3M2 16c3-3 5-3 8 0s5 3 8 0 4-3 4-3"/></svg>',
+      building: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="1"/><line x1="9" y1="8" x2="11" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/><line x1="9" y1="13" x2="11" y2="13"/><line x1="13" y1="13" x2="15" y2="13"/></svg>',
+      bug: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="13" rx="5" ry="6"/><path d="M9 7l-2-3M15 7l2-3M4 12h3M17 12h3M5 17l2-2M19 17l-2-2"/></svg>',
+      bolt: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>',
+      compass: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="15 9 13 13 9 15 11 11 15 9"/></svg>',
+      layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 18 12 23 21 18"/></svg>',
+      eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+      cube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>',
+      spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>'
+    };
+
+    const SWATCH_COLORS = [
+      '#D71921', '#38BDF8', '#34D399', '#FBBF24',
+      '#A78BFA', '#F472B6', '#FB923C', '#FFFFFF'
+    ];
+
+    const DEFAULT_GENRES = [
+      { id: 'g-infra', name: 'インフラ・土木', color: '#38BDF8', icon: 'gate' },
+      { id: 'g-flora', name: '植物・生き物', color: '#34D399', icon: 'leaf' },
+      { id: 'g-street', name: '路上観察・境界標', color: '#FBBF24', icon: 'marker' },
+      { id: 'g-geo', name: '地形・水辺', color: '#A78BFA', icon: 'wave' },
+      { id: 'g-mystery', name: '謎のオブジェクト', color: '#D71921', icon: 'eye' }
+    ];
+
+    /* ============================================================
+       2. INDEXED-DB STORAGE ENGINE
+    ============================================================ */
+    const DB_NAME = 'CuriwalkDB_v1';
+    const DB_VERSION = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('finds')) d.createObjectStore('finds', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('routes')) d.createObjectStore('routes', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e);
+      });
+    }
+
+    function dbGetAll(store) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+      });
+    }
+
+    function dbPut(store, item) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(item);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function dbDelete(store, id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function dbClear(store) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).clear();
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    /* ============================================================
+       3. APP STATE
+    ============================================================ */
+    let state = {
+      genres: [],
+      finds: [],
+      routes: [],
+      selectedGenre: 'ALL',
+      searchQuery: '',
+      sortBy: 'NEW', // 'NEW' | 'RARITY'
+      selectedRarity: 2,
+      pendingImageDataUrl: null,
+      mapDarkMode: true
+    };
+
+    let mainMap = null;
+    let mapMarkersLayer = null;
+    let detailMap = null;
+
+    async function loadInitialState() {
+      await openDB();
+      const metaGenres = await new Promise((resolve) => {
+        const tx = db.transaction('meta', 'readonly');
+        const req = tx.objectStore('meta').get('genres');
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+      });
+
+      if (metaGenres && metaGenres.length > 0) {
+        state.genres = metaGenres;
+      } else {
+        state.genres = [...DEFAULT_GENRES];
+        await dbPut('meta', { key: 'genres', value: state.genres });
+      }
+
+      state.finds = await dbGetAll('finds');
+      state.routes = await dbGetAll('routes');
+    }
+
+    /* ============================================================
+       4. UI RENDERING
+    ============================================================ */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getGenreById(id) {
+      return state.genres.find(g => g.id === id) || { id: 'unknown', name: '未分類', color: '#888888', icon: 'compass' };
+    }
+
+    function updateHeaderStats() {
+      const totalKm = state.routes.reduce((sum, r) => sum + (parseFloat(r.distance) || 0), 0);
+      document.getElementById('stat-dist').textContent = `${totalKm.toFixed(1)} km`;
+      document.getElementById('stat-count').textContent = String(state.finds.length).padStart(2, '0');
+    }
+
+    function renderGenreStrip() {
+      const strip = document.getElementById('genre-strip');
+      let html = `
+        <button class="genre-chip ${state.selectedGenre === 'ALL' ? 'active' : ''}" data-genre="ALL">
+          <span>ALL (${state.finds.length})</span>
+        </button>
+      `;
+      state.genres.forEach(g => {
+        const count = state.finds.filter(f => f.genreId === g.id).length;
+        const active = state.selectedGenre === g.id ? 'active' : '';
+        html += `
+          <button class="genre-chip ${active}" data-genre="${g.id}">
+            <span class="dot" style="background:${g.color};"></span>
+            <span>${escapeHtml(g.name)} (${count})</span>
+          </button>
+        `;
+      });
+      html += `
+        <button class="genre-manage-chip" id="strip-manage-genre" title="ジャンルを追加・編集">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      `;
+      strip.innerHTML = html;
+
+      strip.querySelectorAll('.genre-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedGenre = btn.dataset.genre;
+          renderGenreStrip();
+          renderDexGrid();
+        });
+      });
+
+      document.getElementById('strip-manage-genre').addEventListener('click', () => {
+        openGenreModal();
+      });
+    }
+
+    function renderDexGrid() {
+      const grid = document.getElementById('dex-grid');
+      let list = [...state.finds];
+
+      if (state.selectedGenre !== 'ALL') {
+        list = list.filter(f => f.genreId === state.selectedGenre);
+      }
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        list = list.filter(f =>
+          (f.title || '').toLowerCase().includes(q) ||
+          (f.visual || '').toLowerCase().includes(q) ||
+          (f.identity || '').toLowerCase().includes(q) ||
+          (f.trivia || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (state.sortBy === 'RARITY') {
+        list.sort((a, b) => (b.rarity || 1) - (a.rarity || 1) || b.createdAt - a.createdAt);
+      } else {
+        list.sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      if (list.length === 0) {
+        grid.style.display = 'block';
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-radar-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>
+                <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </div>
+            <div class="empty-title">NO DISCOVERIES YET</div>
+            <p class="empty-desc">
+              まだ図鑑に記録がありません。<br>
+              散歩で見つけた水門、境界標、植物などを登録して最初の1ページを作りましょう。
+            </p>
+            <button class="empty-cta" id="empty-start-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              FIRST DISCOVERY
+            </button>
+          </div>
+        `;
+        document.getElementById('empty-start-btn').addEventListener('click', () => openFindModal());
+        return;
+      }
+
+      grid.style.display = 'grid';
+      const sortedChronological = [...state.finds].sort((a, b) => a.createdAt - b.createdAt);
+
+      grid.innerHTML = list.map(item => {
+        const g = getGenreById(item.genreId);
+        const dexNum = String(sortedChronological.findIndex(x => x.id === item.id) + 1).padStart(3, '0');
+        let rarityDots = '';
+        for (let i = 1; i <= 5; i++) {
+          rarityDots += `<span class="rarity-dot ${i <= (item.rarity || 1) ? 'on' : ''}"></span>`;
+        }
+
+        return `
+          <article class="dex-card" data-id="${item.id}">
+            <div class="card-thumb-wrap">
+              ${item.image
+                ? `<img src="${item.image}" class="card-thumb" alt="${escapeHtml(item.title)}" loading="lazy" />`
+                : `<div class="card-no-photo">${ICON_LIB[g.icon] || ICON_LIB.compass}<span>NO PHOTO</span></div>`
+              }
+              <span class="card-dex-no">#${dexNum}</span>
+              <div class="card-rarity">${rarityDots}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-genre-tag">
+                <span class="dot" style="background:${g.color};"></span>
+                <span>${escapeHtml(g.name)}</span>
+              </div>
+              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              <div class="card-meta">
+                <span>${item.date || '----/--/--'}</span>
+                <span>${item.lat && item.lng ? 'GPS ON' : 'NO GPS'}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.dex-card').forEach(card => {
+        card.addEventListener('click', () => openDetailModal(card.dataset.id));
+      });
+    }
+
+    /* ============================================================
+       5. MAP (RADAR) WITH GSI TILES (NO API KEY NEEDED)
+    ============================================================ */
+    function initMainMap() {
+      if (mainMap) return;
+      // Default center: Nishi-ku / Imazu Bay area, Fukuoka
+      mainMap = L.map('main-map', {
+        center: [33.5885, 130.2615],
+        zoom: 14,
+        zoomControl: true
+      });
+
+      L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>',
+        maxZoom: 18
+      }).addTo(mainMap);
+
+      mapMarkersLayer = L.layerGroup().addTo(mainMap);
+
+      mainMap.on('click', (e) => {
+        openFindModal(null, { lat: e.latlng.lat.toFixed(6), lng: e.latlng.lng.toFixed(6) });
+      });
+
+      refreshMapMarkers(true);
+    }
+
+    function refreshMapMarkers(fitBounds = false) {
+      if (!mainMap || !mapMarkersLayer) return;
+      mapMarkersLayer.clearLayers();
+
+      const coords = [];
+      state.finds.forEach(item => {
+        if (item.lat && item.lng) {
+          const lat = parseFloat(item.lat);
+          const lng = parseFloat(item.lng);
+          if (isNaN(lat) || isNaN(lng)) return;
+          coords.push([lat, lng]);
+
+          const g = getGenreById(item.genreId);
+          const customIcon = L.divIcon({
+            className: '',
+            html: `<div class="curi-pin" style="--pin-color:${g.color};">${ICON_LIB[g.icon] || ICON_LIB.marker}</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+
+          const marker = L.marker([lat, lng], { icon: customIcon });
+          marker.bindPopup(`
+            <div>
+              <div style="font-family:var(--font-mono); font-size:9px; color:${g.color};">${escapeHtml(g.name)}</div>
+              <div class="popup-card-title">${escapeHtml(item.title)}</div>
+              ${item.image ? `<img src="${item.image}" style="width:100%; height:85px; object-fit:cover; border-radius:8px;" />` : ''}
+              <button class="popup-open-btn" onclick="window.__openDetailFromMap('${item.id}')">OPEN FILE</button>
+            </div>
+          `);
+          marker.addTo(mapMarkersLayer);
+        }
+      });
+
+      if (fitBounds && coords.length > 0) {
+        if (coords.length === 1) {
+          mainMap.setView(coords[0], 16);
+        } else {
+          mainMap.fitBounds(L.latLngBounds(coords), { padding: [45, 45] });
+        }
+      }
+    }
+
+    window.__openDetailFromMap = function(id) {
+      openDetailModal(id);
+    };
+
+    /* ============================================================
+       6. ROUTES LIST RENDERING
+    ============================================================ */
+    function renderRoutesList() {
+      const container = document.getElementById('routes-list');
+      const sorted = [...state.routes].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-title">NO EXPEDITIONS LOGGED</div>
+            <p class="empty-desc">歩いた距離・時間・コースのメモを「LOG WALK」から記録できます。同じ日付に記録した図鑑カードも自動で紐づきます。</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sorted.map((r, idx) => {
+        const logNo = String(sorted.length - idx).padStart(2, '0');
+        const relatedFinds = state.finds.filter(f => f.date === r.date);
+
+        const findsHtml = relatedFinds.length > 0
+          ? `<div class="route-finds-strip">
+              ${relatedFinds.map(f => `
+                <div class="route-find-mini" onclick="window.__openDetailFromMap('${f.id}')">
+                  ${f.image ? `<img src="${f.image}" alt="" />` : ''}
+                  <span>${escapeHtml(f.title)}</span>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="route-card">
+            <div class="route-top">
+              <div>
+                <div class="route-no">EXPEDITION #${logNo} // ${r.date || '----/--/--'}</div>
+                <div class="route-title">${escapeHtml(r.title)}</div>
+              </div>
+              <button class="icon-sq-btn danger" onclick="window.__deleteRoute('${r.id}')" title="削除">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div class="route-metrics">
+              <span>DIST: <strong>${parseFloat(r.distance || 0).toFixed(1)} km</strong></span>
+              <span>TIME: <strong>${escapeHtml(r.duration || '--')}</strong></span>
+              <span>FINDS: <strong>${relatedFinds.length}</strong></span>
+            </div>
+            ${r.note ? `<p class="route-note">${escapeHtml(r.note)}</p>` : ''}
+            ${findsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.__deleteRoute = async function(id) {
+      if (!confirm('このおさんぽ履歴を削除しますか？')) return;
+      await dbDelete('routes', id);
+      state.routes = state.routes.filter(r => r.id !== id);
+      updateHeaderStats();
+      renderRoutesList();
+      showToast('ROUTE DELETED');
+    };
+
+    /* ============================================================
+       7. SYSTEM TAB: GENRE MANAGER
+    ============================================================ */
+    function renderSysGenreList() {
+      const box = document.getElementById('sys-genre-list');
+      box.innerHTML = state.genres.map((g, idx) => `
+        <div class="genre-list-item">
+          <div class="genre-item-left">
+            <div class="genre-icon-box" style="color:${g.color}; border-color:${g.color}44;">
+              ${ICON_LIB[g.icon] || ICON_LIB.compass}
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:600;">${escapeHtml(g.name)}</div>
+              <div style="font-family:var(--font-mono); font-size:9px; color:var(--text-secondary);">
+                ${state.finds.filter(f => f.genreId === g.id).length} ITEMS
+              </div>
+            </div>
+          </div>
+          <div class="genre-item-actions">
+            <button class="icon-sq-btn" onclick="window.__moveGenre(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''}>▲</button>
+            <button class="icon-sq-btn" onclick="window.__moveGenre(${idx}, 1)" ${idx === state.genres.length - 1 ? 'disabled style="opacity:0.3;"' : ''}>▼</button>
+            <button class="icon-sq-btn" onclick="window.__editGenre('${g.id}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </button>
+            <button class="icon-sq-btn danger" onclick="window.__deleteGenre('${g.id}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.__moveGenre = async function(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.genres.length) return;
+      const temp = state.genres[idx];
+      state.genres[idx] = state.genres[target];
+      state.genres[target] = temp;
+      await dbPut('meta', { key: 'genres', value: state.genres });
+      renderGenreStrip();
+      renderSysGenreList();
+    };
+
+    window.__editGenre = function(id) {
+      const g = state.genres.find(x => x.id === id);
+      if (g) openGenreModal(g);
+    };
+
+    window.__deleteGenre = async function(id) {
+      if (state.genres.length <= 1) {
+        alert('最低1つのジャンルが必要です。');
+        return;
+      }
+      if (!confirm('このジャンルを削除しますか？（既存のカードは「未分類」として残ります）')) return;
+      state.genres = state.genres.filter(g => g.id !== id);
+      if (state.selectedGenre === id) state.selectedGenre = 'ALL';
+      await dbPut('meta', { key: 'genres', value: state.genres });
+      renderGenreStrip();
+      renderSysGenreList();
+      renderDexGrid();
+      showToast('GENRE REMOVED');
+    };
+
+    /* ============================================================
+       8. MODALS: FIND, DETAIL, GENRE, ROUTE
+    ============================================================ */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    function populateGenreSelect(selectedId) {
+      const sel = document.getElementById('find-genre');
+      sel.innerHTML = state.genres.map(g =>
+        `<option value="${g.id}" ${g.id === selectedId ? 'selected' : ''}>${escapeHtml(g.name)}</option>`
+      ).join('');
+    }
+
+    function openFindModal(existingItem = null, presetCoords = null) {
+      document.getElementById('find-modal-title').textContent = existingItem ? 'EDIT DISCOVERY' : 'NEW DISCOVERY';
+      document.getElementById('edit-find-id').value = existingItem ? existingItem.id : '';
+      document.getElementById('find-title').value = existingItem ? existingItem.title : '';
+      populateGenreSelect(existingItem ? existingItem.genreId : (state.genres[0] && state.genres[0].id));
+
+      const rVal = existingItem ? (existingItem.rarity || 2) : 2;
+      state.selectedRarity = rVal;
+      document.querySelectorAll('.rarity-opt').forEach(opt => {
+        opt.classList.toggle('selected', parseInt(opt.dataset.val, 10) === rVal);
+      });
+
+      document.getElementById('find-lat').value = existingItem ? (existingItem.lat || '') : (presetCoords ? presetCoords.lat : '');
+      document.getElementById('find-lng').value = existingItem ? (existingItem.lng || '') : (presetCoords ? presetCoords.lng : '');
+      document.getElementById('find-date').value = existingItem ? (existingItem.date || todayStr()) : todayStr();
+      document.getElementById('find-visual').value = existingItem ? (existingItem.visual || '') : '';
+      document.getElementById('find-identity').value = existingItem ? (existingItem.identity || '') : '';
+      document.getElementById('find-trivia').value = existingItem ? (existingItem.trivia || '') : '';
+
+      const prev = document.getElementById('photo-preview');
+      const ph = document.getElementById('photo-placeholder');
+      const st = document.getElementById('exif-status');
+      if (existingItem && existingItem.image) {
+        state.pendingImageDataUrl = existingItem.image;
+        prev.src = existingItem.image;
+        prev.style.display = 'block';
+        ph.style.display = 'none';
+        st.textContent = 'IMAGE LOADED';
+      } else {
+        state.pendingImageDataUrl = null;
+        prev.src = '';
+        prev.style.display = 'none';
+        ph.style.display = 'block';
+        st.textContent = presetCoords ? `PINNED FROM MAP (${presetCoords.lat}, ${presetCoords.lng})` : 'NO IMAGE SELECTED';
+      }
+
+      openModal('find-modal');
+    }
+
+    function openDetailModal(id) {
+      const item = state.finds.find(f => f.id === id);
+      if (!item) return;
+      const g = getGenreById(item.genreId);
+      const sortedChronological = [...state.finds].sort((a, b) => a.createdAt - b.createdAt);
+      const dexNum = String(sortedChronological.findIndex(x => x.id === item.id) + 1).padStart(3, '0');
+
+      document.getElementById('detail-dex-code').textContent = `INDEX #${dexNum}`;
+      const body = document.getElementById('detail-body');
+
+      body.innerHTML = `
+        ${item.image ? `<img src="${item.image}" class="detail-hero-img" alt="${escapeHtml(item.title)}" />` : ''}
+        <div class="detail-badges">
+          <span class="detail-badge" style="border-color:${g.color}66; color:${g.color};">
+            ${ICON_LIB[g.icon] || ICON_LIB.compass} ${escapeHtml(g.name)}
+          </span>
+          <span class="detail-badge">LV.${item.rarity || 1}</span>
+          <span class="detail-badge">${item.date || '----/--/--'}</span>
+        </div>
+        <h2 class="detail-title">${escapeHtml(item.title)}</h2>
+
+        ${item.visual ? `
+          <div class="note-block">
+            <span class="note-block-label">01 // VISUAL OBSERVATION</span>
+            <div class="note-block-text">${escapeHtml(item.visual)}</div>
+          </div>` : ''}
+
+        ${item.identity ? `
+          <div class="note-block">
+            <span class="note-block-label">02 // IDENTITY & ROLE</span>
+            <div class="note-block-text">${escapeHtml(item.identity)}</div>
+          </div>` : ''}
+
+        ${item.trivia ? `
+          <div class="note-block">
+            <span class="note-block-label">03 // CURIOSITY TRIVIA</span>
+            <div class="note-block-text">${escapeHtml(item.trivia)}</div>
+          </div>` : ''}
+
+        ${(item.lat && item.lng) ? `
+          <div class="note-block">
+            <span class="note-block-label">LOCATION // ${item.lat}, ${item.lng}</span>
+            <div id="detail-mini-map" class="map-dark-mode"></div>
+          </div>` : ''}
+
+        <div class="detail-actions">
+          <button class="btn-outline" id="detail-edit-btn">EDIT ENTRY</button>
+          <button class="btn-danger-outline" id="detail-delete-btn">DELETE</button>
+        </div>
+      `;
+
+      openModal('detail-modal');
+
+      if (item.lat && item.lng) {
+        setTimeout(() => {
+          if (detailMap) { detailMap.remove(); detailMap = null; }
+          const lat = parseFloat(item.lat);
+          const lng = parseFloat(item.lng);
+          detailMap = L.map('detail-mini-map', {
+            center: [lat, lng],
+            zoom: 16,
+            zoomControl: false,
+            attributionControl: false
+          });
+          L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(detailMap);
+          const pin = L.divIcon({
+            className: '',
+            html: `<div class="curi-pin" style="--pin-color:${g.color};">${ICON_LIB[g.icon] || ICON_LIB.marker}</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+          L.marker([lat, lng], { icon: pin }).addTo(detailMap);
+        }, 80);
+      }
+
+      document.getElementById('detail-edit-btn').addEventListener('click', () => {
+        closeModal('detail-modal');
+        openFindModal(item);
+      });
+
+      document.getElementById('detail-delete-btn').addEventListener('click', async () => {
+        if (!confirm('この発見記録を図鑑から削除しますか？')) return;
+        await dbDelete('finds', item.id);
+        state.finds = state.finds.filter(f => f.id !== item.id);
+        closeModal('detail-modal');
+        refreshAllViews();
+        showToast('ENTRY DELETED');
+      });
+    }
+
+    /* Genre Modal */
+    let selectedGenreColor = SWATCH_COLORS[0];
+    let selectedGenreIcon = 'gate';
+
+    function openGenreModal(existingGenre = null) {
+      document.getElementById('genre-modal-title').textContent = existingGenre ? 'EDIT GENRE' : 'NEW GENRE';
+      document.getElementById('edit-genre-id').value = existingGenre ? existingGenre.id : '';
+      document.getElementById('genre-name-input').value = existingGenre ? existingGenre.name : '';
+      selectedGenreColor = existingGenre ? existingGenre.color : SWATCH_COLORS[0];
+      selectedGenreIcon = existingGenre ? existingGenre.icon : 'gate';
+
+      renderGenrePickerControls();
+      openModal('genre-modal');
+    }
+
+    function renderGenrePickerControls() {
+      const swatchBox = document.getElementById('genre-color-swatches');
+      swatchBox.innerHTML = SWATCH_COLORS.map(c =>
+        `<div class="color-swatch ${c === selectedGenreColor ? 'selected' : ''}" style="background:${c};" data-color="${c}"></div>`
+      ).join('');
+      swatchBox.querySelectorAll('.color-swatch').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedGenreColor = el.dataset.color;
+          renderGenrePickerControls();
+        });
+      });
+
+      const iconBox = document.getElementById('genre-icon-grid');
+      iconBox.innerHTML = Object.keys(ICON_LIB).map(key =>
+        `<div class="icon-choice ${key === selectedGenreIcon ? 'selected' : ''}" data-icon="${key}">${ICON_LIB[key]}</div>`
+      ).join('');
+      iconBox.querySelectorAll('.icon-choice').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedGenreIcon = el.dataset.icon;
+          renderGenrePickerControls();
+        });
+      });
+    }
+
+    /* ============================================================
+       9. PHOTO COMPRESSION & EXIF EXTRACTION
+    ============================================================ */
+    function compressImage(file, maxDim = 1100, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoSelected(file) {
+      if (!file) return;
+      const statusEl = document.getElementById('exif-status');
+      statusEl.textContent = 'READING EXIF & COMPRESSING...';
+
+      try {
+        if (window.ExifReader) {
+          const tags = await ExifReader.load(file);
+          let foundInfo = [];
+          if (tags.GPSLatitude && tags.GPSLongitude) {
+            const lat = parseFloat(tags.GPSLatitude.description);
+            const lng = parseFloat(tags.GPSLongitude.description);
+            if (!isNaN(lat) && !isNaN(lng)) {
+              document.getElementById('find-lat').value = lat.toFixed(6);
+              document.getElementById('find-lng').value = lng.toFixed(6);
+              foundInfo.push('GPS EXTRACTED');
+            }
+          }
+          const rawDate = (tags.DateTimeOriginal || tags.CreateDate || {}).description;
+          if (rawDate) {
+            const match = rawDate.match(/^(\d{4}):(\d{2}):(\d{2})/);
+            if (match) {
+              document.getElementById('find-date').value = `${match[1]}-${match[2]}-${match[3]}`;
+              foundInfo.push(`DATE ${match[1]}-${match[2]}-${match[3]}`);
+            }
+          }
+          statusEl.textContent = foundInfo.length > 0 ? foundInfo.join(' // ') : 'IMAGE READY (NO EXIF GPS)';
+        }
+      } catch (err) {
+        statusEl.textContent = 'IMAGE READY';
+      }
+
+      const compressed = await compressImage(file);
+      state.pendingImageDataUrl = compressed;
+      const prev = document.getElementById('photo-preview');
+      prev.src = compressed;
+      prev.style.display = 'block';
+      document.getElementById('photo-placeholder').style.display = 'none';
+    }
+
+    /* ============================================================
+       10. EVENT BINDINGS
+    ============================================================ */
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function refreshAllViews() {
+      updateHeaderStats();
+      renderGenreStrip();
+      renderDexGrid();
+      renderRoutesList();
+      renderSysGenreList();
+      refreshMapMarkers(false);
+    }
+
+    function bindEvents() {
+      // Tab Navigation
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+          btn.classList.add('active');
+
+          document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+          document.getElementById(`view-${tab}`).classList.add('active');
+
+          if (tab === 'radar') {
+            initMainMap();
+            setTimeout(() => {
+              mainMap.invalidateSize();
+              refreshMapMarkers(true);
+            }, 60);
+          }
+        });
+      });
+
+      // Search & Sort
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderDexGrid();
+      });
+
+      document.getElementById('sort-toggle-btn').addEventListener('click', () => {
+        state.sortBy = state.sortBy === 'NEW' ? 'RARITY' : 'NEW';
+        document.getElementById('sort-label').textContent = state.sortBy;
+        renderDexGrid();
+      });
+
+      // Map Controls
+      document.getElementById('map-style-btn').addEventListener('click', (e) => {
+        state.mapDarkMode = !state.mapDarkMode;
+        const mapEl = document.getElementById('main-map');
+        mapEl.classList.toggle('map-dark-mode', state.mapDarkMode);
+        e.target.textContent = state.mapDarkMode ? 'STYLE: DARK' : 'STYLE: GSI PALE';
+      });
+
+      document.getElementById('map-fit-btn').addEventListener('click', () => {
+        refreshMapMarkers(true);
+      });
+
+      // FAB
+      document.getElementById('fab-log-find').addEventListener('click', () => openFindModal());
+
+      // Photo Upload
+      document.getElementById('photo-dropzone').addEventListener('click', () => {
+        document.getElementById('photo-file-input').click();
+      });
+      document.getElementById('photo-file-input').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handlePhotoSelected(e.target.files[0]);
+      });
+
+      // Rarity Selector
+      document.querySelectorAll('.rarity-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          state.selectedRarity = parseInt(opt.dataset.val, 10);
+          document.querySelectorAll('.rarity-opt').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+        });
+      });
+
+      // Current Device GPS
+      document.getElementById('use-current-gps-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          alert('このブラウザでは位置情報が利用できません。');
+          return;
+        }
+        const btn = document.getElementById('use-current-gps-btn');
+        btn.textContent = 'WAIT...';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            document.getElementById('find-lat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('find-lng').value = pos.coords.longitude.toFixed(6);
+            btn.textContent = 'NOW GPS';
+            showToast('GPS ACQUIRED');
+          },
+          () => {
+            btn.textContent = 'NOW GPS';
+            alert('現在地を取得できませんでした。位置情報の許可を確認してください。');
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      // Save Find
+      document.getElementById('save-find-btn').addEventListener('click', async () => {
+        const title = document.getElementById('find-title').value.trim();
+        if (!title) {
+          alert('タイトルを入力してください。');
+          return;
+        }
+        const editId = document.getElementById('edit-find-id').value;
+        const existing = editId ? state.finds.find(f => f.id === editId) : null;
+
+        const record = {
+          id: editId || `find-${Date.now()}`,
+          title,
+          genreId: document.getElementById('find-genre').value,
+          rarity: state.selectedRarity,
+          lat: document.getElementById('find-lat').value.trim(),
+          lng: document.getElementById('find-lng').value.trim(),
+          date: document.getElementById('find-date').value || todayStr(),
+          visual: document.getElementById('find-visual').value.trim(),
+          identity: document.getElementById('find-identity').value.trim(),
+          trivia: document.getElementById('find-trivia').value.trim(),
+          image: state.pendingImageDataUrl,
+          createdAt: existing ? existing.createdAt : Date.now()
+        };
+
+        await dbPut('finds', record);
+        if (existing) {
+          const idx = state.finds.findIndex(f => f.id === editId);
+          state.finds[idx] = record;
+        } else {
+          state.finds.push(record);
+        }
+
+        closeModal('find-modal');
+        refreshAllViews();
+        showToast('SAVED TO INDEX');
+      });
+
+      // Genre Modal Triggers & Save
+      document.getElementById('quick-add-genre-btn').addEventListener('click', () => openGenreModal());
+      document.getElementById('sys-add-genre-btn').addEventListener('click', () => openGenreModal());
+
+      document.getElementById('save-genre-btn').addEventListener('click', async () => {
+        const name = document.getElementById('genre-name-input').value.trim();
+        if (!name) {
+          alert('ジャンル名を入力してください。');
+          return;
+        }
+        const editId = document.getElementById('edit-genre-id').value;
+        let targetId = editId;
+
+        if (editId) {
+          const g = state.genres.find(x => x.id === editId);
+          if (g) {
+            g.name = name;
+            g.color = selectedGenreColor;
+            g.icon = selectedGenreIcon;
+          }
+        } else {
+          targetId = `g-${Date.now()}`;
+          state.genres.push({
+            id: targetId,
+            name,
+            color: selectedGenreColor,
+            icon: selectedGenreIcon
+          });
+        }
+
+        await dbPut('meta', { key: 'genres', value: state.genres });
+        closeModal('genre-modal');
+        populateGenreSelect(targetId);
+        refreshAllViews();
+        showToast('GENRE SAVED');
+      });
+
+      // Route Modal Triggers & Save
+      document.getElementById('open-route-modal-btn').addEventListener('click', () => {
+        document.getElementById('route-title-input').value = '';
+        document.getElementById('route-date-input').value = todayStr();
+        document.getElementById('route-dist-input').value = '';
+        document.getElementById('route-dur-input').value = '';
+        document.getElementById('route-note-input').value = '';
+        openModal('route-modal');
+      });
+
+      document.getElementById('save-route-btn').addEventListener('click', async () => {
+        const title = document.getElementById('route-title-input').value.trim();
+        if (!title) {
+          alert('ルート名を入力してください。');
+          return;
+        }
+        const route = {
+          id: `route-${Date.now()}`,
+          title,
+          date: document.getElementById('route-date-input').value || todayStr(),
+          distance: parseFloat(document.getElementById('route-dist-input').value) || 0,
+          duration: document.getElementById('route-dur-input').value.trim(),
+          note: document.getElementById('route-note-input').value.trim(),
+          createdAt: Date.now()
+        };
+        await dbPut('routes', route);
+        state.routes.push(route);
+        closeModal('route-modal');
+        refreshAllViews();
+        showToast('EXPEDITION LOGGED');
+      });
+
+      // Backup Export / Import / Reset
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const payload = {
+          app: 'Curiwalk',
+          exportedAt: new Date().toISOString(),
+          genres: state.genres,
+          finds: state.finds,
+          routes: state.routes
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `curiwalk-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('BACKUP EXPORTED');
+      });
+
+      document.getElementById('import-json-btn').addEventListener('click', () => {
+        document.getElementById('import-file-input').click();
+      });
+
+      document.getElementById('import-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.genres)) {
+              state.genres = data.genres;
+              await dbPut('meta', { key: 'genres', value: state.genres });
+            }
+            if (Array.isArray(data.finds)) {
+              for (const f of data.finds) await dbPut('finds', f);
+              state.finds = await dbGetAll('finds');
+            }
+            if (Array.isArray(data.routes)) {
+              for (const r of data.routes) await dbPut('routes', r);
+              state.routes = await dbGetAll('routes');
+            }
+            refreshAllViews();
+            showToast('BACKUP RESTORED');
+          } catch (err) {
+            alert('JSONファイルの読み込みに失敗しました。');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('reset-all-btn').addEventListener('click', async () => {
+        if (!confirm('保存されているすべての図鑑データと履歴を完全に消去しますか？')) return;
+        await dbClear('finds');
+        await dbClear('routes');
+        state.finds = [];
+        state.routes = [];
+        refreshAllViews();
+        showToast('ALL DATA CLEARED');
+      });
+    }
+
+    /* ============================================================
+       11. BOOT
+    ============================================================ */
+    (async function boot() {
+      await loadInitialState();
+      bindEvents();
+      refreshAllViews();
+    })();
+  </script>
+</body>
+</html>
