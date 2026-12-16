@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
 
-  <!-- Google Fonts: Nothing OS inspired Dot Matrix + Monospace + Clean Sans -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <!-- ExifReader & JSZip (GPS, Date & Batch ZIP Extraction) -->
+  <!-- ExifReader & JSZip -->
   <script src="https://cdn.jsdelivr.net/npm/exifreader@4.21.1/dist/exif-reader.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
@@ -63,7 +63,6 @@
       overscroll-behavior: none;
     }
 
-    /* App Shell */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -146,9 +145,9 @@
       font-size: 9px;
       padding: 2px 6px;
       border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
+      border: 1px solid var(--accent-red);
+      color: #FFFFFF;
+      background: var(--accent-red-dim);
       letter-spacing: 0.08em;
     }
 
@@ -192,7 +191,7 @@
       color: var(--accent-red);
     }
 
-    /* Main Content Viewport */
+    /* Viewport */
     .main-viewport {
       flex: 1;
       overflow: hidden;
@@ -229,7 +228,7 @@
       border-radius: 3px;
     }
 
-    /* Search & Filter Bar */
+    /* Search & Filter */
     .filter-section {
       padding: 10px 16px 8px;
       background: var(--bg-base);
@@ -267,7 +266,6 @@
       font-size: 13px;
       font-family: var(--font-sans);
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .search-input:focus {
@@ -292,11 +290,6 @@
       align-items: center;
       gap: 5px;
       white-space: nowrap;
-    }
-
-    .sort-btn:active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
     }
 
     /* Genre Chips */
@@ -326,7 +319,6 @@
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.15s;
       flex-shrink: 0;
     }
 
@@ -356,15 +348,9 @@
       color: var(--text-secondary);
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.15s;
     }
 
-    .genre-manage-chip:hover, .genre-manage-chip:active {
-      border-color: var(--text-primary);
-      color: var(--text-primary);
-    }
-
-    /* Grid Cards */
+    /* Grid Cards & High Rarity Styling */
     .dex-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -383,9 +369,19 @@
       position: relative;
     }
 
+    .dex-card.high-rarity {
+      border-color: rgba(215, 25, 33, 0.7);
+      box-shadow: 0 0 14px rgba(215, 25, 33, 0.16);
+    }
+
+    .dex-card.ultra-rarity {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 18px rgba(215, 25, 33, 0.28);
+      background-image: linear-gradient(135deg, rgba(215, 25, 33, 0.08) 0%, transparent 45%);
+    }
+
     .dex-card:active {
       transform: scale(0.98);
-      border-color: var(--border-strong);
     }
 
     .card-thumb-wrap {
@@ -427,7 +423,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-primary);
@@ -442,7 +438,7 @@
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 3px 6px;
@@ -462,6 +458,32 @@
     .rarity-dot.on {
       background: var(--accent-red);
       box-shadow: 0 0 4px var(--accent-red);
+    }
+
+    .card-photo-count {
+      position: absolute;
+      bottom: 7px;
+      right: 7px;
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .card-revisit-badge {
+      position: absolute;
+      bottom: 7px;
+      left: 7px;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #34D399;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      padding: 2px 5px;
+      border-radius: 5px;
     }
 
     .card-body {
@@ -509,7 +531,7 @@
       color: var(--text-muted);
     }
 
-    /* Empty State (Nothing OS Matrix Style) */
+    /* Empty State */
     .empty-state {
       border: 1px dashed var(--border-strong);
       border-radius: 20px;
@@ -579,28 +601,24 @@
       cursor: pointer;
     }
 
-    .empty-cta:active {
-      transform: scale(0.96);
-    }
-
     /* Map (RADAR) View */
     .radar-toolbar {
-      padding: 8px 14px;
+      padding: 8px 12px;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .radar-hint {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9px;
       color: var(--text-secondary);
       letter-spacing: 0.04em;
     }
@@ -615,7 +633,8 @@
 
     .radar-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .mini-pill-btn {
@@ -624,15 +643,16 @@
       color: var(--text-primary);
       font-family: var(--font-mono);
       font-size: 9px;
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
 
-    .mini-pill-btn:active {
-      background: var(--text-primary);
-      color: var(--bg-base);
+    .mini-pill-btn.active-toggle {
+      border-color: var(--accent-red);
+      background: var(--accent-red-dim);
+      color: #FFFFFF;
     }
 
     #main-map {
@@ -674,6 +694,14 @@
       justify-content: center;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
       color: var(--pin-color, #D71921);
+      transition: transform 0.2s;
+    }
+
+    .curi-pin.rare-pin {
+      width: 38px;
+      height: 38px;
+      border-width: 2.5px;
+      box-shadow: 0 0 14px var(--pin-color, #D71921);
     }
 
     .leaflet-popup-content-wrapper {
@@ -774,7 +802,8 @@
 
     .route-metrics {
       display: flex;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       padding: 8px 10px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -790,6 +819,26 @@
 
     .route-metrics span {
       color: var(--text-secondary);
+    }
+
+    .route-soundtrack-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      color: #E2E8F0;
+      margin-bottom: 9px;
+    }
+
+    .route-soundtrack-pill span.tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--accent-red);
+      font-weight: 700;
     }
 
     .route-note {
@@ -834,7 +883,7 @@
       text-overflow: ellipsis;
     }
 
-    /* System / Settings View */
+    /* System View */
     .sys-panel {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -906,16 +955,6 @@
       cursor: pointer;
     }
 
-    .icon-sq-btn:active {
-      color: var(--text-primary);
-      border-color: var(--text-primary);
-    }
-
-    .icon-sq-btn.danger:active {
-      color: var(--accent-red);
-      border-color: var(--accent-red);
-    }
-
     .sys-btn-row {
       display: flex;
       flex-direction: column;
@@ -937,16 +976,12 @@
       cursor: pointer;
     }
 
-    .sys-btn:active {
-      background: var(--bg-elevated);
-    }
-
     .sys-btn.danger {
       border-color: rgba(215, 25, 33, 0.45);
       color: var(--accent-red);
     }
 
-    /* Floating Action Button */
+    /* FAB */
     .fab-add {
       position: absolute;
       right: 16px;
@@ -966,14 +1001,13 @@
       box-shadow: 0 8px 24px rgba(215, 25, 33, 0.45);
       cursor: pointer;
       z-index: 25;
-      transition: transform 0.15s;
     }
 
     .fab-add:active {
       transform: scale(0.95);
     }
 
-    /* Bottom Navigation */
+    /* Bottom Nav */
     .bottom-nav {
       height: calc(62px + var(--safe-bottom));
       padding-bottom: var(--safe-bottom);
@@ -997,7 +1031,6 @@
       gap: 4px;
       cursor: pointer;
       position: relative;
-      transition: color 0.15s;
     }
 
     .nav-item.active {
@@ -1106,6 +1139,7 @@
       color: var(--text-secondary);
       letter-spacing: 0.08em;
       display: block;
+      margin-bottom: 6px;
     }
 
     .inline-link-btn {
@@ -1134,7 +1168,7 @@
     }
 
     .form-textarea {
-      min-height: 70px;
+      min-height: 76px;
       resize: vertical;
       line-height: 1.5;
     }
@@ -1142,28 +1176,73 @@
     .photo-dropzone {
       border: 1px dashed var(--border-strong);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       text-align: center;
       background: var(--bg-base);
-      cursor: pointer;
       position: relative;
-      overflow: hidden;
     }
 
-    .photo-preview-img {
-      width: 100%;
-      max-height: 200px;
-      object-fit: cover;
-      border-radius: 10px;
-      display: none;
+    .multi-thumb-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
       margin-bottom: 8px;
+    }
+
+    .multi-thumb-item {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .multi-thumb-item.cover {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 8px rgba(215, 25, 33, 0.4);
+    }
+
+    .multi-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-del-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.85);
+      color: #FFFFFF;
+      border: 1px solid #444;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .thumb-cover-tag {
+      position: absolute;
+      bottom: 3px;
+      left: 3px;
+      background: var(--accent-red);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 7px;
+      padding: 1px 4px;
+      border-radius: 4px;
     }
 
     .exif-status {
       font-family: var(--font-mono);
       font-size: 10px;
       color: var(--text-secondary);
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .capture-btn-row {
@@ -1194,24 +1273,20 @@
       text-align: center;
     }
 
-    .gps-btn:active {
-      transform: scale(0.97);
-    }
-
     .rarity-selector {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .rarity-opt {
       flex: 1;
-      padding: 8px;
+      padding: 8px 4px;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-base);
       color: var(--text-secondary);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10px;
       text-align: center;
       cursor: pointer;
     }
@@ -1220,6 +1295,13 @@
       border-color: var(--accent-red);
       color: var(--text-primary);
       background: var(--accent-red-dim);
+    }
+
+    .rarity-hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-secondary);
+      margin-top: 5px;
     }
 
     .submit-primary-btn {
@@ -1237,14 +1319,45 @@
       margin-top: 6px;
     }
 
-    /* Detail View Elements */
-    .detail-hero-img {
+    /* Detail Gallery & Revisit Timeline */
+    .detail-gallery-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .detail-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 8px;
+      border-radius: 14px;
+      scrollbar-width: none;
+    }
+
+    .detail-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .detail-carousel img {
       width: 100%;
-      max-height: 260px;
+      max-height: 270px;
       object-fit: cover;
       border-radius: 14px;
       border: 1px solid var(--border-subtle);
-      margin-bottom: 14px;
+      scroll-snap-align: start;
+      flex-shrink: 0;
+    }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
     }
 
     .detail-badges {
@@ -1297,6 +1410,27 @@
       white-space: pre-wrap;
     }
 
+    .revisit-item {
+      border-left: 2px solid #34D399;
+      padding-left: 10px;
+      margin-top: 10px;
+    }
+
+    .revisit-date {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #34D399;
+      margin-bottom: 4px;
+    }
+
+    .revisit-img {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 5px 0;
+    }
+
     #detail-mini-map {
       width: 100%;
       height: 150px;
@@ -1335,7 +1469,7 @@
       cursor: pointer;
     }
 
-    /* Color & Icon Picker Grid in Genre Modal */
+    /* Color & Icon Picker */
     .swatch-row {
       display: flex;
       gap: 8px;
@@ -1409,7 +1543,6 @@
     <header class="app-header">
       <div class="brand-block">
         <div class="brand-glyph" aria-hidden="true">
-          <!-- Solid "C" + Foot Logo (Black Background / White Silhouette) -->
           <svg width="22" height="22" viewBox="0 0 512 512">
             <path d="M 314 206 A 76 76 0 1 0 314 306" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
             <g fill="#FFFFFF" transform="translate(256, 262) scale(0.62) translate(-264, -262)">
@@ -1424,7 +1557,7 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-name">Curiwalk</span>
-            <span class="os-badge">OS 1.1</span>
+            <span class="os-badge">OS 1.2</span>
           </div>
           <div class="brand-sub">CURIOSITY FIELD LOG</div>
         </div>
@@ -1444,7 +1577,7 @@
 
     <!-- Main Viewport -->
     <main class="main-viewport">
-      <!-- TAB 1: INDEX (図鑑) -->
+      <!-- TAB 1: INDEX -->
       <section class="tab-view active" id="view-index">
         <div class="filter-section">
           <div class="search-row">
@@ -1454,7 +1587,7 @@
               </svg>
               <input type="text" class="search-input" id="search-input" placeholder="キーワード・メモを検索..." />
             </div>
-            <button class="sort-btn" id="sort-toggle-btn" title="並び替え">
+            <button class="sort-btn" id="sort-toggle-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 6h18M6 12h12M10 18h4"/>
               </svg>
@@ -1469,38 +1602,34 @@
         </div>
       </section>
 
-      <!-- TAB 2: RADAR (マップ) -->
+      <!-- TAB 2: RADAR -->
       <section class="tab-view" id="view-radar">
         <div class="radar-toolbar">
           <div class="radar-hint">
             <span class="pulse-dot"></span>
-            <span>TAP MAP TO PIN</span>
+            <span>RADAR</span>
           </div>
           <div class="radar-actions">
-            <button class="mini-pill-btn" id="map-style-btn">STYLE: DARK</button>
+            <button class="mini-pill-btn active-toggle" id="map-fog-btn">FOG: ON</button>
+            <button class="mini-pill-btn" id="map-layer-btn">MAP: DARK</button>
             <button class="mini-pill-btn" id="map-fit-btn">FIT ALL</button>
           </div>
         </div>
         <div id="main-map" class="map-dark-mode"></div>
       </section>
 
-      <!-- TAB 3: ROUTES (おさんぽ履歴) -->
+      <!-- TAB 3: ROUTES -->
       <section class="tab-view" id="view-routes">
         <div class="scroll-area">
           <div class="section-header-row">
             <span class="section-label">EXPEDITION LOGS</span>
-            <button class="action-pill" id="open-route-modal-btn">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              LOG WALK
-            </button>
+            <button class="action-pill" id="open-route-modal-btn">+ LOG WALK</button>
           </div>
           <div id="routes-list"></div>
         </div>
       </section>
 
-      <!-- TAB 4: SYSTEM (設定・ジャンル管理・バックアップ) -->
+      <!-- TAB 4: SYSTEM -->
       <section class="tab-view" id="view-system">
         <div class="scroll-area">
           <div class="sys-panel">
@@ -1514,7 +1643,7 @@
 
           <div class="sys-panel">
             <div class="sys-panel-title"><span>DATA ARCHIVE</span></div>
-            <p class="sys-panel-desc">写真・図鑑・散歩ルートは端末ブラウザ内（IndexedDB）に保存されます。機種変更やキャッシュ削除に備えてJSONで書き出しできます。</p>
+            <p class="sys-panel-desc">写真・図鑑・散歩軌跡はブラウザ内（IndexedDB）に保存されます。定期的なJSONバックアップを推奨します。</p>
             <div class="sys-btn-row">
               <button class="sys-btn" id="export-json-btn">
                 <span>EXPORT BACKUP (.JSON)</span>
@@ -1596,24 +1725,24 @@
         <input type="hidden" id="edit-find-id" />
 
         <div class="form-group">
-          <label class="form-label">PHOTO / BATCH ZIP (AUTO GPS)</label>
+          <label class="form-label">PHOTOS / BATCH ZIP</label>
           <div class="photo-dropzone" id="photo-dropzone">
-            <img id="photo-preview" class="photo-preview-img" alt="Preview" />
+            <div class="multi-thumb-strip" id="multi-thumb-strip" style="display:none;"></div>
             <div id="photo-placeholder">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.6" style="margin-bottom:4px;">
                 <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/>
               </svg>
-              <div style="font-size:12px; color:#ccc;">下のボタンから撮影・選択・ZIP一括読込</div>
+              <div style="font-size:12px; color:#ccc;">複数枚の写真追加・撮影・ZIP一括読込</div>
             </div>
             <div class="exif-status" id="exif-status">NO IMAGE SELECTED</div>
           </div>
           <div class="capture-btn-row">
             <button type="button" class="gps-btn" id="btn-direct-camera" style="border-color:var(--accent-red); color:#FFFFFF;">CAMERA+GPS</button>
-            <button type="button" class="gps-btn" id="btn-pick-gallery">GALLERY</button>
+            <button type="button" class="gps-btn" id="btn-pick-gallery">+ PHOTOS</button>
             <button type="button" class="gps-btn" id="btn-pick-zip" style="border-color:#34D399; color:#34D399;">ZIP BATCH</button>
           </div>
           <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display:none;" />
-          <input type="file" id="photo-file-input" accept="image/*" style="display:none;" />
+          <input type="file" id="photo-file-input" accept="image/*" multiple style="display:none;" />
           <input type="file" id="zip-file-input" accept=".zip,application/zip,application/x-zip-compressed" style="display:none;" />
         </div>
 
@@ -1639,10 +1768,11 @@
             <div class="rarity-opt" data-val="4">LV.4</div>
             <div class="rarity-opt" data-val="5">LV.5</div>
           </div>
+          <div class="rarity-hint" id="rarity-hint-text">LV.2 // CURIOUS FIND（ちょっと気になる発見）</div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">COORDINATES (LAT / LNG)</label>
+          <label class="form-label">COORDINATES</label>
           <div class="coord-row">
             <input type="text" inputmode="decimal" class="form-input" id="find-lat" placeholder="緯度 / 座標貼付" />
             <input type="text" inputmode="decimal" class="form-input" id="find-lng" placeholder="経度 (130.26...)" />
@@ -1656,18 +1786,13 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">01 // VISUAL OBSERVATION (見た目の特徴)</label>
-          <textarea class="form-textarea" id="find-visual" placeholder="形、色、構造、生えている場所など..."></textarea>
+          <label class="form-label">01 // IDENTITY & ROLE</label>
+          <textarea class="form-textarea" id="find-identity" placeholder="正式名称、何のための設備・植物か..."></textarea>
         </div>
 
         <div class="form-group">
-          <label class="form-label">02 // IDENTITY & ROLE (正体・仕組み)</label>
-          <textarea class="form-textarea" id="find-identity" placeholder="正式名称、何のためにあるのか..."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">03 // CURIOSITY TRIVIA (へぇ〜と思った豆知識)</label>
-          <textarea class="form-textarea" id="find-trivia" placeholder="由来、歴史、意外な性質など..."></textarea>
+          <label class="form-label">02 // FIELD NOTES & TRIVIA</label>
+          <textarea class="form-textarea" id="find-trivia" placeholder="見つけたときの状況、へぇ〜と思った豆知識..."></textarea>
         </div>
 
         <button type="button" class="submit-primary-btn" id="save-find-btn">SAVE TO INDEX</button>
@@ -1690,7 +1815,43 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Genre Editor -->
+  <!-- MODAL 3: Revisit Log Entry -->
+  <div class="modal-backdrop" id="revisit-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">ADD REVISIT LOG</span>
+        <button class="modal-close" data-close="revisit-modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="revisit-target-id" />
+        <div class="form-group">
+          <label class="form-label">REVISIT PHOTO</label>
+          <div class="capture-btn-row" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="gps-btn" id="revisit-cam-btn">CAMERA</button>
+            <button type="button" class="gps-btn" id="revisit-gal-btn">GALLERY</button>
+          </div>
+          <input type="file" id="revisit-cam-input" accept="image/*" capture="environment" style="display:none;" />
+          <input type="file" id="revisit-gal-input" accept="image/*" style="display:none;" />
+          <img id="revisit-preview" style="display:none; width:100%; max-height:180px; object-fit:cover; border-radius:10px; margin-top:8px;" alt="" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">DATE</label>
+          <input type="date" class="form-input" id="revisit-date-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">OBSERVATION DELTA</label>
+          <textarea class="form-textarea" id="revisit-note-input" placeholder="前回からの変化、季節の様子など..."></textarea>
+        </div>
+        <button type="button" class="submit-primary-btn" id="save-revisit-btn">APPEND REVISIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Genre Editor -->
   <div class="modal-backdrop" id="genre-modal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1720,7 +1881,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Log Walk Route -->
+  <!-- MODAL 5: Log Walk Route -->
   <div class="modal-backdrop" id="route-modal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1732,6 +1893,12 @@
         </button>
       </div>
       <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">GPX TRACK FILE (OPTIONAL)</label>
+          <button type="button" class="gps-btn" id="pick-gpx-btn" style="width:100%; border-color:#38BDF8; color:#38BDF8;">IMPORT .GPX TRACK</button>
+          <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
+          <div class="exif-status" id="gpx-status">GPX読込で距離・時間・地図上の歩行軌跡を自動反映</div>
+        </div>
         <div class="form-group">
           <label class="form-label">ROUTE TITLE *</label>
           <input type="text" class="form-input" id="route-title-input" placeholder="例：今津湾〜周船寺川ループ" />
@@ -1751,6 +1918,10 @@
           <input type="text" class="form-input" id="route-dur-input" placeholder="例：1時間38分" />
         </div>
         <div class="form-group">
+          <label class="form-label">SOUNDTRACK</label>
+          <input type="text" class="form-input" id="route-soundtrack-input" placeholder="聴いていたポッドキャスト・BGM..." />
+        </div>
+        <div class="form-group">
           <label class="form-label">FIELD NOTES</label>
           <textarea class="form-textarea" id="route-note-input" placeholder="歩いたコースの感想や気づき..."></textarea>
         </div>
@@ -1763,7 +1934,7 @@
 
   <script>
     /* ============================================================
-       1. GEOMETRIC ICON LIBRARY & DEFAULT GENRES (0 ITEMS START)
+       1. CONSTANTS & ICON LIBRARY
     ============================================================ */
     const ICON_LIB = {
       gate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V6h16v14M9 6v14M15 6v14M2 11h20"/></svg>',
@@ -1780,6 +1951,14 @@
       spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>'
     };
 
+    const RARITY_LABELS = {
+      1: 'LV.1 // COMMON（定番・よく見かける）',
+      2: 'LV.2 // CURIOUS FIND（ちょっと気になる発見）',
+      3: 'LV.3 // UNCOMMON（地域固有・少し珍しい）',
+      4: 'LV.4 // RARE SPECIMEN（かなりレア・年代物）',
+      5: 'LV.5 // MYTHIC DISCOVERY（大発見・秘宝クラス）'
+    };
+
     const SWATCH_COLORS = [
       '#D71921', '#38BDF8', '#34D399', '#FBBF24',
       '#A78BFA', '#F472B6', '#FB923C', '#FFFFFF'
@@ -1794,7 +1973,7 @@
     ];
 
     /* ============================================================
-       2. INDEXED-DB STORAGE ENGINE
+       2. INDEXED-DB STORAGE ENGINE (BACKWARD COMPATIBLE)
     ============================================================ */
     const DB_NAME = 'CuriwalkDB_v1';
     const DB_VERSION = 1;
@@ -1857,13 +2036,25 @@
       searchQuery: '',
       sortBy: 'NEW',
       selectedRarity: 2,
-      pendingImageDataUrl: null,
-      mapDarkMode: true
+      pendingImages: [],
+      pendingRevisitImage: null,
+      pendingGpxPoints: [],
+      mapLayerMode: 'DARK', // DARK | PALE | RELIEF | PHOTO
+      fogEnabled: true
     };
 
     let mainMap = null;
+    let currentTileLayer = null;
     let mapMarkersLayer = null;
+    let mapTracksLayer = null;
+    let fogLayer = null;
     let detailMap = null;
+
+    function getItemImages(item) {
+      if (Array.isArray(item.images) && item.images.length > 0) return item.images;
+      if (item.image) return [item.image];
+      return [];
+    }
 
     async function loadInitialState() {
       await openDB();
@@ -1938,9 +2129,7 @@
         });
       });
 
-      document.getElementById('strip-manage-genre').addEventListener('click', () => {
-        openGenreModal();
-      });
+      document.getElementById('strip-manage-genre').addEventListener('click', () => openGenreModal());
     }
 
     function renderDexGrid() {
@@ -1954,9 +2143,9 @@
         const q = state.searchQuery.trim().toLowerCase();
         list = list.filter(f =>
           (f.title || '').toLowerCase().includes(q) ||
-          (f.visual || '').toLowerCase().includes(q) ||
           (f.identity || '').toLowerCase().includes(q) ||
-          (f.trivia || '').toLowerCase().includes(q)
+          (f.trivia || '').toLowerCase().includes(q) ||
+          (f.visual || '').toLowerCase().includes(q)
         );
       }
 
@@ -1981,12 +2170,7 @@
               まだ図鑑に記録がありません。<br>
               「CAMERA+GPS」でその場で撮影するか、散歩後に写真をZIP圧縮して「ZIP BATCH」から一括登録できます。
             </p>
-            <button class="empty-cta" id="empty-start-btn">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              FIRST DISCOVERY
-            </button>
+            <button class="empty-cta" id="empty-start-btn">+ FIRST DISCOVERY</button>
           </div>
         `;
         document.getElementById('empty-start-btn').addEventListener('click', () => openFindModal());
@@ -1999,20 +2183,27 @@
       grid.innerHTML = list.map(item => {
         const g = getGenreById(item.genreId);
         const dexNum = String(sortedChronological.findIndex(x => x.id === item.id) + 1).padStart(3, '0');
+        const imgs = getItemImages(item);
+        const revisits = Array.isArray(item.revisits) ? item.revisits : [];
+        const rarity = item.rarity || 1;
+        const rarityClass = rarity >= 5 ? 'ultra-rarity' : (rarity === 4 ? 'high-rarity' : '');
+
         let rarityDots = '';
         for (let i = 1; i <= 5; i++) {
-          rarityDots += `<span class="rarity-dot ${i <= (item.rarity || 1) ? 'on' : ''}"></span>`;
+          rarityDots += `<span class="rarity-dot ${i <= rarity ? 'on' : ''}"></span>`;
         }
 
         return `
-          <article class="dex-card" data-id="${item.id}">
+          <article class="dex-card ${rarityClass}" data-id="${item.id}">
             <div class="card-thumb-wrap">
-              ${item.image
-                ? `<img src="${item.image}" class="card-thumb" alt="${escapeHtml(item.title)}" loading="lazy" />`
+              ${imgs.length > 0
+                ? `<img src="${imgs[0]}" class="card-thumb" alt="${escapeHtml(item.title)}" loading="lazy" />`
                 : `<div class="card-no-photo">${ICON_LIB[g.icon] || ICON_LIB.compass}<span>NO PHOTO</span></div>`
               }
               <span class="card-dex-no">#${dexNum}</span>
               <div class="card-rarity">${rarityDots}</div>
+              ${revisits.length > 0 ? `<span class="card-revisit-badge">REV +${revisits.length}</span>` : ''}
+              ${imgs.length > 1 ? `<span class="card-photo-count">${imgs.length} PHOTOS</span>` : ''}
             </div>
             <div class="card-body">
               <div class="card-genre-tag">
@@ -2035,8 +2226,120 @@
     }
 
     /* ============================================================
-       5. MAP (RADAR) WITH GSI TILES
+       5. MAP (RADAR): LAYERS, FOG OF WORLD, GPX TRACKS & SPIDERFY
     ============================================================ */
+    const GSI_LAYERS = {
+      DARK: {
+        url: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
+        darkClass: true,
+        label: 'MAP: DARK'
+      },
+      PALE: {
+        url: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
+        darkClass: false,
+        label: 'MAP: PALE'
+      },
+      RELIEF: {
+        url: 'https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png',
+        darkClass: false,
+        label: 'MAP: RELIEF'
+      },
+      PHOTO: {
+        url: 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
+        darkClass: false,
+        label: 'MAP: PHOTO'
+      }
+    };
+
+    // Fog of World Custom Canvas Layer
+    const FogCanvasLayer = L.Layer.extend({
+      onAdd: function(map) {
+        this._map = map;
+        this._canvas = L.DomUtil.create('canvas', 'leaflet-fog-layer');
+        this._canvas.style.pointerEvents = 'none';
+        this._canvas.style.position = 'absolute';
+        this._canvas.style.zIndex = '350';
+        map.getPanes().overlayPane.appendChild(this._canvas);
+        map.on('moveend zoomend resize', this._redraw, this);
+        this._redraw();
+      },
+      onRemove: function(map) {
+        L.DomUtil.remove(this._canvas);
+        map.off('moveend zoomend resize', this._redraw, this);
+      },
+      _redraw: function() {
+        if (!this._map) return;
+        const size = this._map.getSize();
+        const topLeft = this._map.containerPointToLayerPoint([0, 0]);
+        L.DomUtil.setPosition(this._canvas, topLeft);
+        this._canvas.width = size.x;
+        this._canvas.height = size.y;
+
+        const ctx = this._canvas.getContext('2d');
+        ctx.clearRect(0, 0, size.x, size.y);
+
+        // Dark unexplored fog overlay
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(0, 0, size.x, size.y);
+
+        // Subtle dot grid inside fog
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        for (let x = 0; x < size.x; x += 24) {
+          for (let y = 0; y < size.y; y += 24) {
+            ctx.fillRect(x, y, 1.5, 1.5);
+          }
+        }
+
+        // Punch transparent holes where user discovered items or walked GPX tracks
+        ctx.globalCompositeOperation = 'destination-out';
+        const zoom = this._map.getZoom();
+        const metersPerPx = 156543.03392 * Math.cos(this._map.getCenter().lat * Math.PI / 180) / Math.pow(2, zoom);
+        const clearRadiusPx = Math.max(22, Math.min(180, 180 / metersPerPx));
+
+        const punchCircle = (lat, lng, radius) => {
+          const pt = this._map.latLngToContainerPoint([lat, lng]);
+          const grad = ctx.createRadialGradient(pt.x, pt.y, radius * 0.45, pt.x, pt.y, radius);
+          grad.addColorStop(0, 'rgba(0,0,0,1)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        state.finds.forEach(f => {
+          const lat = parseFloat(f.lat);
+          const lng = parseFloat(f.lng);
+          if (!isNaN(lat) && !isNaN(lng) && (Math.abs(lat) > 0.0001 || Math.abs(lng) > 0.0001)) {
+            punchCircle(lat, lng, clearRadiusPx);
+          }
+        });
+
+        state.routes.forEach(r => {
+          if (Array.isArray(r.trackPoints) && r.trackPoints.length > 0) {
+            const step = Math.max(1, Math.floor(r.trackPoints.length / 250));
+            for (let i = 0; i < r.trackPoints.length; i += step) {
+              punchCircle(r.trackPoints[i][0], r.trackPoints[i][1], clearRadiusPx * 0.75);
+            }
+          }
+        });
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    });
+
+    function applyMapLayer() {
+      if (!mainMap) return;
+      const cfg = GSI_LAYERS[state.mapLayerMode] || GSI_LAYERS.DARK;
+      if (currentTileLayer) mainMap.removeLayer(currentTileLayer);
+      currentTileLayer = L.tileLayer(cfg.url, {
+        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>',
+        maxZoom: 18
+      }).addTo(mainMap);
+      document.getElementById('main-map').classList.toggle('map-dark-mode', cfg.darkClass);
+      document.getElementById('map-layer-btn').textContent = cfg.label;
+    }
+
     function initMainMap() {
       if (mainMap) return;
       mainMap = L.map('main-map', {
@@ -2045,12 +2348,14 @@
         zoomControl: true
       });
 
-      L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>',
-        maxZoom: 18
-      }).addTo(mainMap);
-
+      applyMapLayer();
+      mapTracksLayer = L.layerGroup().addTo(mainMap);
       mapMarkersLayer = L.layerGroup().addTo(mainMap);
+
+      if (state.fogEnabled) {
+        fogLayer = new FogCanvasLayer();
+        fogLayer.addTo(mainMap);
+      }
 
       mainMap.on('click', (e) => {
         openFindModal(null, { lat: e.latlng.lat.toFixed(6), lng: e.latlng.lng.toFixed(6) });
@@ -2062,36 +2367,89 @@
     function refreshMapMarkers(fitBounds = false) {
       if (!mainMap || !mapMarkersLayer) return;
       mapMarkersLayer.clearLayers();
+      if (mapTracksLayer) mapTracksLayer.clearLayers();
 
       const coords = [];
-      state.finds.forEach(item => {
-        if (item.lat && item.lng) {
-          const lat = parseFloat(item.lat);
-          const lng = parseFloat(item.lng);
-          if (isNaN(lat) || isNaN(lng)) return;
-          if (Math.abs(lat) <= 0.0001 && Math.abs(lng) <= 0.0001) return;
-          coords.push([lat, lng]);
 
-          const g = getGenreById(item.genreId);
-          const customIcon = L.divIcon({
-            className: '',
-            html: `<div class="curi-pin" style="--pin-color:${g.color};">${ICON_LIB[g.icon] || ICON_LIB.marker}</div>`,
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
+      // 1. Draw GPX Walk Tracks
+      state.routes.forEach(r => {
+        if (Array.isArray(r.trackPoints) && r.trackPoints.length > 1) {
+          const poly = L.polyline(r.trackPoints, {
+            color: '#D71921',
+            weight: 3.5,
+            opacity: 0.85,
+            dashArray: '6, 4'
           });
-
-          const marker = L.marker([lat, lng], { icon: customIcon });
-          marker.bindPopup(`
+          poly.bindPopup(`
             <div>
-              <div style="font-family:var(--font-mono); font-size:9px; color:${g.color};">${escapeHtml(g.name)}</div>
-              <div class="popup-card-title">${escapeHtml(item.title)}</div>
-              ${item.image ? `<img src="${item.image}" style="width:100%; height:85px; object-fit:cover; border-radius:8px;" />` : ''}
-              <button class="popup-open-btn" onclick="window.__openDetailFromMap('${item.id}')">OPEN FILE</button>
+              <div style="font-family:var(--font-mono); font-size:9px; color:#D71921;">EXPEDITION TRACK</div>
+              <div class="popup-card-title">${escapeHtml(r.title)}</div>
+              <div style="font-family:var(--font-mono); font-size:10px; color:#aaa;">${parseFloat(r.distance || 0).toFixed(1)} km // ${r.date || ''}</div>
             </div>
           `);
-          marker.addTo(mapMarkersLayer);
+          poly.addTo(mapTracksLayer);
+          r.trackPoints.forEach((pt, idx) => {
+            if (idx % 10 === 0) coords.push(pt);
+          });
         }
       });
+
+      // 2. Collect Valid Find Points & Resolve Overlapping (Spiderfy offset)
+      const validFinds = [];
+      state.finds.forEach(item => {
+        const lat = parseFloat(item.lat);
+        const lng = parseFloat(item.lng);
+        if (!isNaN(lat) && !isNaN(lng) && (Math.abs(lat) > 0.0001 || Math.abs(lng) > 0.0001)) {
+          validFinds.push({ item, lat, lng });
+          coords.push([lat, lng]);
+        }
+      });
+
+      // Group nearby points within ~35m and spread them radially
+      const placed = [];
+      validFinds.forEach((entry) => {
+        const neighbors = placed.filter(p =>
+          Math.abs(p.origLat - entry.lat) < 0.00035 && Math.abs(p.origLng - entry.lng) < 0.00035
+        );
+        let drawLat = entry.lat;
+        let drawLng = entry.lng;
+        if (neighbors.length > 0) {
+          const angle = (neighbors.length * (2 * Math.PI)) / 5;
+          const offset = 0.00022;
+          drawLat += Math.sin(angle) * offset;
+          drawLng += Math.cos(angle) * offset;
+        }
+        placed.push({ ...entry, origLat: entry.lat, origLng: entry.lng, drawLat, drawLng });
+      });
+
+      placed.forEach(({ item, drawLat, drawLng }) => {
+        const g = getGenreById(item.genreId);
+        const imgs = getItemImages(item);
+        const isRare = (item.rarity || 1) >= 4;
+        const size = isRare ? 38 : 30;
+
+        const customIcon = L.divIcon({
+          className: '',
+          html: `<div class="curi-pin ${isRare ? 'rare-pin' : ''}" style="--pin-color:${g.color};">${ICON_LIB[g.icon] || ICON_LIB.marker}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+
+        const marker = L.marker([drawLat, drawLng], { icon: customIcon });
+        marker.bindPopup(`
+          <div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:${g.color};">${escapeHtml(g.name)} // LV.${item.rarity || 1}</div>
+            <div class="popup-card-title">${escapeHtml(item.title)}</div>
+            ${imgs[0] ? `<img src="${imgs[0]}" style="width:100%; height:85px; object-fit:cover; border-radius:8px;" />` : ''}
+            <button class="popup-open-btn" onclick="window.__openDetailFromMap('${item.id}')">OPEN FILE</button>
+          </div>
+        `);
+        marker.addTo(mapMarkersLayer);
+      });
+
+      if (fogLayer && state.fogEnabled) {
+        fogLayer._redraw();
+      }
 
       if (fitBounds && coords.length > 0) {
         if (coords.length === 1) {
@@ -2117,7 +2475,7 @@
         container.innerHTML = `
           <div class="empty-state">
             <div class="empty-title">NO EXPEDITIONS LOGGED</div>
-            <p class="empty-desc">歩いた距離・時間・コースのメモを「LOG WALK」から記録できます。同じ日付に記録した図鑑カードも自動で紐づきます。</p>
+            <p class="empty-desc">歩いた距離・時間・GPX軌跡・聴いていたポッドキャストを「+ LOG WALK」から記録できます。</p>
           </div>
         `;
         return;
@@ -2126,15 +2484,19 @@
       container.innerHTML = sorted.map((r, idx) => {
         const logNo = String(sorted.length - idx).padStart(2, '0');
         const relatedFinds = state.finds.filter(f => f.date === r.date);
+        const hasGpx = Array.isArray(r.trackPoints) && r.trackPoints.length > 1;
 
         const findsHtml = relatedFinds.length > 0
           ? `<div class="route-finds-strip">
-              ${relatedFinds.map(f => `
-                <div class="route-find-mini" onclick="window.__openDetailFromMap('${f.id}')">
-                  ${f.image ? `<img src="${f.image}" alt="" />` : ''}
-                  <span>${escapeHtml(f.title)}</span>
-                </div>
-              `).join('')}
+              ${relatedFinds.map(f => {
+                const imgs = getItemImages(f);
+                return `
+                  <div class="route-find-mini" onclick="window.__openDetailFromMap('${f.id}')">
+                    ${imgs[0] ? `<img src="${imgs[0]}" alt="" />` : ''}
+                    <span>${escapeHtml(f.title)}</span>
+                  </div>
+                `;
+              }).join('')}
             </div>`
           : '';
 
@@ -2142,10 +2504,10 @@
           <div class="route-card">
             <div class="route-top">
               <div>
-                <div class="route-no">EXPEDITION #${logNo} // ${r.date || '----/--/--'}</div>
+                <div class="route-no">EXPEDITION #${logNo} // ${r.date || '----/--/--'} ${hasGpx ? '// GPX TRACK' : ''}</div>
                 <div class="route-title">${escapeHtml(r.title)}</div>
               </div>
-              <button class="icon-sq-btn danger" onclick="window.__deleteRoute('${r.id}')" title="削除">
+              <button class="icon-sq-btn" onclick="window.__deleteRoute('${r.id}')" title="削除">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -2156,6 +2518,11 @@
               <span>TIME: <strong>${escapeHtml(r.duration || '--')}</strong></span>
               <span>FINDS: <strong>${relatedFinds.length}</strong></span>
             </div>
+            ${r.soundtrack ? `
+              <div class="route-soundtrack-pill">
+                <span class="tag">SOUNDTRACK</span>
+                <span>${escapeHtml(r.soundtrack)}</span>
+              </div>` : ''}
             ${r.note ? `<p class="route-note">${escapeHtml(r.note)}</p>` : ''}
             ${findsHtml}
           </div>
@@ -2167,8 +2534,7 @@
       if (!confirm('このおさんぽ履歴を削除しますか？')) return;
       await dbDelete('routes', id);
       state.routes = state.routes.filter(r => r.id !== id);
-      updateHeaderStats();
-      renderRoutesList();
+      refreshAllViews();
       showToast('ROUTE DELETED');
     };
 
@@ -2193,16 +2559,8 @@
           <div class="genre-item-actions">
             <button class="icon-sq-btn" onclick="window.__moveGenre(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''}>▲</button>
             <button class="icon-sq-btn" onclick="window.__moveGenre(${idx}, 1)" ${idx === state.genres.length - 1 ? 'disabled style="opacity:0.3;"' : ''}>▼</button>
-            <button class="icon-sq-btn" onclick="window.__editGenre('${g.id}')">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-              </svg>
-            </button>
-            <button class="icon-sq-btn danger" onclick="window.__deleteGenre('${g.id}')">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
+            <button class="icon-sq-btn" onclick="window.__editGenre('${g.id}')">✎</button>
+            <button class="icon-sq-btn" onclick="window.__deleteGenre('${g.id}')">✕</button>
           </div>
         </div>
       `).join('');
@@ -2229,7 +2587,7 @@
         alert('最低1つのジャンルが必要です。');
         return;
       }
-      if (!confirm('このジャンルを削除しますか？（既存のカードは「未分類」として残ります）')) return;
+      if (!confirm('このジャンルを削除しますか？')) return;
       state.genres = state.genres.filter(g => g.id !== id);
       if (state.selectedGenre === id) state.selectedGenre = 'ALL';
       await dbPut('meta', { key: 'genres', value: state.genres });
@@ -2240,15 +2598,10 @@
     };
 
     /* ============================================================
-       8. MODALS: FIND, DETAIL, GENRE, ROUTE
+       8. MODALS: FIND (MULTI-PHOTO), DETAIL (REVISIT), GENRE, ROUTE (GPX)
     ============================================================ */
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
@@ -2267,6 +2620,41 @@
       ).join('');
     }
 
+    function renderPendingPhotoStrip() {
+      const strip = document.getElementById('multi-thumb-strip');
+      const ph = document.getElementById('photo-placeholder');
+
+      if (state.pendingImages.length === 0) {
+        strip.style.display = 'none';
+        strip.innerHTML = '';
+        ph.style.display = 'block';
+        return;
+      }
+
+      ph.style.display = 'none';
+      strip.style.display = 'flex';
+      strip.innerHTML = state.pendingImages.map((src, idx) => `
+        <div class="multi-thumb-item ${idx === 0 ? 'cover' : ''}" onclick="window.__setCoverPhoto(${idx})">
+          <img src="${src}" alt="" />
+          ${idx === 0 ? '<span class="thumb-cover-tag">COVER</span>' : ''}
+          <button type="button" class="thumb-del-btn" onclick="event.stopPropagation(); window.__removePendingPhoto(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.__setCoverPhoto = function(idx) {
+      if (idx <= 0 || idx >= state.pendingImages.length) return;
+      const [chosen] = state.pendingImages.splice(idx, 1);
+      state.pendingImages.unshift(chosen);
+      renderPendingPhotoStrip();
+      showToast('COVER PHOTO UPDATED');
+    };
+
+    window.__removePendingPhoto = function(idx) {
+      state.pendingImages.splice(idx, 1);
+      renderPendingPhotoStrip();
+    };
+
     function openFindModal(existingItem = null, presetCoords = null) {
       document.getElementById('find-modal-title').textContent = existingItem ? 'EDIT DISCOVERY' : 'NEW DISCOVERY';
       document.getElementById('edit-find-id').value = existingItem ? existingItem.id : '';
@@ -2278,31 +2666,28 @@
       document.querySelectorAll('.rarity-opt').forEach(opt => {
         opt.classList.toggle('selected', parseInt(opt.dataset.val, 10) === rVal);
       });
+      document.getElementById('rarity-hint-text').textContent = RARITY_LABELS[rVal] || '';
 
       document.getElementById('find-lat').value = existingItem ? (existingItem.lat || '') : (presetCoords ? presetCoords.lat : '');
       document.getElementById('find-lng').value = existingItem ? (existingItem.lng || '') : (presetCoords ? presetCoords.lng : '');
       document.getElementById('find-date').value = existingItem ? (existingItem.date || todayStr()) : todayStr();
-      document.getElementById('find-visual').value = existingItem ? (existingItem.visual || '') : '';
-      document.getElementById('find-identity').value = existingItem ? (existingItem.identity || '') : '';
-      document.getElementById('find-trivia').value = existingItem ? (existingItem.trivia || '') : '';
 
-      const prev = document.getElementById('photo-preview');
-      const ph = document.getElementById('photo-placeholder');
+      // Migrate legacy visual note if present
+      const legacyNote = existingItem && existingItem.visual ? `[観察メモ] ${existingItem.visual}\n` : '';
+      document.getElementById('find-identity').value = existingItem ? (existingItem.identity || '') : '';
+      document.getElementById('find-trivia').value = existingItem ? (legacyNote + (existingItem.trivia || '')) : '';
+
+      state.pendingImages = existingItem ? [...getItemImages(existingItem)] : [];
+      renderPendingPhotoStrip();
+
       const st = document.getElementById('exif-status');
       st.style.color = '#999999';
-
-      if (existingItem && existingItem.image) {
-        state.pendingImageDataUrl = existingItem.image;
-        prev.src = existingItem.image;
-        prev.style.display = 'block';
-        ph.style.display = 'none';
-        st.textContent = 'IMAGE LOADED';
+      if (state.pendingImages.length > 0) {
+        st.textContent = `${state.pendingImages.length} PHOTO(S) LOADED`;
+      } else if (presetCoords) {
+        st.textContent = `PINNED FROM MAP (${presetCoords.lat}, ${presetCoords.lng})`;
       } else {
-        state.pendingImageDataUrl = null;
-        prev.src = '';
-        prev.style.display = 'none';
-        ph.style.display = 'block';
-        st.textContent = presetCoords ? `PINNED FROM MAP (${presetCoords.lat}, ${presetCoords.lng})` : 'NO IMAGE SELECTED';
+        st.textContent = 'NO IMAGE SELECTED';
       }
 
       openModal('find-modal');
@@ -2314,12 +2699,45 @@
       const g = getGenreById(item.genreId);
       const sortedChronological = [...state.finds].sort((a, b) => a.createdAt - b.createdAt);
       const dexNum = String(sortedChronological.findIndex(x => x.id === item.id) + 1).padStart(3, '0');
+      const imgs = getItemImages(item);
+      const revisits = Array.isArray(item.revisits) ? item.revisits : [];
 
       document.getElementById('detail-dex-code').textContent = `INDEX #${dexNum}`;
       const body = document.getElementById('detail-body');
 
+      const galleryHtml = imgs.length > 0
+        ? `<div class="detail-gallery-wrap">
+            <div class="detail-carousel">
+              ${imgs.map(src => `<img src="${src}" alt="${escapeHtml(item.title)}" />`).join('')}
+            </div>
+            ${imgs.length > 1 ? `<span class="gallery-counter">${imgs.length} PHOTOS (SWIPE)</span>` : ''}
+          </div>`
+        : '';
+
+      const revisitsHtml = `
+        <div class="note-block">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="note-block-label" style="margin:0; color:#34D399;">REVISIT LOG (${revisits.length})</span>
+            <button type="button" class="inline-link-btn" style="color:#34D399;" onclick="window.__openRevisitModal('${item.id}')">+ ADD REVISIT</button>
+          </div>
+          ${revisits.length === 0
+            ? `<div style="font-size:11px; color:var(--text-muted); margin-top:6px;">同じ場所の季節変化や再訪記録を追記できます。</div>`
+            : revisits.map((rv, rIdx) => `
+              <div class="revisit-item">
+                <div class="revisit-date" style="display:flex; justify-content:space-between;">
+                  <span>${rv.date || '----/--/--'}</span>
+                  <span style="cursor:pointer; color:#777;" onclick="window.__deleteRevisit('${item.id}', ${rIdx})">✕</span>
+                </div>
+                ${rv.image ? `<img src="${rv.image}" class="revisit-img" alt="" />` : ''}
+                ${rv.note ? `<div class="note-block-text" style="font-size:12px;">${escapeHtml(rv.note)}</div>` : ''}
+              </div>
+            `).join('')
+          }
+        </div>
+      `;
+
       body.innerHTML = `
-        ${item.image ? `<img src="${item.image}" class="detail-hero-img" alt="${escapeHtml(item.title)}" />` : ''}
+        ${galleryHtml}
         <div class="detail-badges">
           <span class="detail-badge" style="border-color:${g.color}66; color:${g.color};">
             ${ICON_LIB[g.icon] || ICON_LIB.compass} ${escapeHtml(g.name)}
@@ -2329,27 +2747,26 @@
         </div>
         <h2 class="detail-title">${escapeHtml(item.title)}</h2>
 
-        ${item.visual ? `
-          <div class="note-block">
-            <span class="note-block-label">01 // VISUAL OBSERVATION</span>
-            <div class="note-block-text">${escapeHtml(item.visual)}</div>
-          </div>` : ''}
-
         ${item.identity ? `
           <div class="note-block">
-            <span class="note-block-label">02 // IDENTITY & ROLE</span>
+            <span class="note-block-label">01 // IDENTITY & ROLE</span>
             <div class="note-block-text">${escapeHtml(item.identity)}</div>
           </div>` : ''}
 
-        ${item.trivia ? `
+        ${(item.trivia || item.visual) ? `
           <div class="note-block">
-            <span class="note-block-label">03 // CURIOSITY TRIVIA</span>
-            <div class="note-block-text">${escapeHtml(item.trivia)}</div>
+            <span class="note-block-label">02 // FIELD NOTES & TRIVIA</span>
+            <div class="note-block-text">${escapeHtml([item.visual, item.trivia].filter(Boolean).join('\n'))}</div>
           </div>` : ''}
+
+        ${revisitsHtml}
 
         ${(item.lat && item.lng) ? `
           <div class="note-block">
-            <span class="note-block-label">LOCATION // ${item.lat}, ${item.lng}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="note-block-label" style="margin:0;">LOCATION // ${item.lat}, ${item.lng}</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}" target="_blank" rel="noopener" style="font-family:var(--font-mono); font-size:9px; color:#38BDF8; text-decoration:none;">GOOGLE MAPS ↗</a>
+            </div>
             <div id="detail-mini-map" class="map-dark-mode"></div>
           </div>` : ''}
 
@@ -2398,6 +2815,28 @@
       });
     }
 
+    window.__openRevisitModal = function(findId) {
+      document.getElementById('revisit-target-id').value = findId;
+      document.getElementById('revisit-date-input').value = todayStr();
+      document.getElementById('revisit-note-input').value = '';
+      state.pendingRevisitImage = null;
+      const prev = document.getElementById('revisit-preview');
+      prev.src = '';
+      prev.style.display = 'none';
+      openModal('revisit-modal');
+    };
+
+    window.__deleteRevisit = async function(findId, idx) {
+      if (!confirm('この定点観測記録を削除しますか？')) return;
+      const item = state.finds.find(f => f.id === findId);
+      if (!item || !Array.isArray(item.revisits)) return;
+      item.revisits.splice(idx, 1);
+      await dbPut('finds', item);
+      openDetailModal(findId);
+      renderDexGrid();
+      showToast('REVISIT REMOVED');
+    };
+
     /* Genre Modal */
     let selectedGenreColor = SWATCH_COLORS[0];
     let selectedGenreIcon = 'gate';
@@ -2438,7 +2877,7 @@
     }
 
     /* ============================================================
-       9. PHOTO COMPRESSION, EXIF EXTRACTION & ZIP BATCH IMPORT
+       9. PHOTO COMPRESSION, EXIF, ZIP BATCH & GPX PARSER
     ============================================================ */
     function compressBlob(blob, maxDim = 1100, quality = 0.8) {
       return new Promise((resolve) => {
@@ -2480,11 +2919,9 @@
       return parseFloat(desc);
     }
 
-    // 生バイナリ(ArrayBuffer)から直接EXIF GPSと撮影日時を抽出（0.0000マスク除外対応）
     async function extractExifFromBuffer(buffer) {
       let lat = null, lng = null, dateStr = null;
 
-      // 1. 自前バイナリパーサー (JPEG APP1 EXIF)
       try {
         const view = new DataView(buffer);
         if (view.byteLength >= 4 && view.getUint16(0, false) === 0xFFD8) {
@@ -2493,7 +2930,6 @@
             const marker = view.getUint16(offset, false);
             offset += 2;
             if (marker === 0xFFE1) {
-              const length = view.getUint16(offset, false);
               if (view.getUint32(offset + 2, false) === 0x45786966) {
                 const tiffStart = offset + 8;
                 const little = view.getUint16(tiffStart, false) === 0x4949;
@@ -2581,7 +3017,6 @@
         }
       } catch (e) {}
 
-      // 2. ExifReader 補完（HEICや別構造EXIF向け）
       if ((lat === null || lng === null) && window.ExifReader) {
         try {
           const tags = ExifReader.load(buffer);
@@ -2611,52 +3046,51 @@
       return { lat, lng, date: formattedDate };
     }
 
-    // 単体画像選択（カメラ直接撮影 / ギャラリー選択）
-    async function handlePhotoSelected(file, fromDirectCamera = false) {
-      if (!file) return;
+    async function handlePhotosSelected(fileList, fromDirectCamera = false) {
+      if (!fileList || fileList.length === 0) return;
       const statusEl = document.getElementById('exif-status');
       statusEl.style.color = '#999999';
-      statusEl.textContent = 'READING EXIF & COMPRESSING...';
+      statusEl.textContent = `PROCESSING ${fileList.length} PHOTO(S)...`;
 
-      try {
-        const buffer = await file.arrayBuffer();
-        const exif = await extractExifFromBuffer(buffer);
-        let foundInfo = [];
+      let foundInfo = [];
+      let gotExifGps = false;
 
-        if (exif.lat !== null && exif.lng !== null) {
-          document.getElementById('find-lat').value = exif.lat.toFixed(6);
-          document.getElementById('find-lng').value = exif.lng.toFixed(6);
-          foundInfo.push(`EXIF GPS (${exif.lat.toFixed(4)}, ${exif.lng.toFixed(4)})`);
-        } else if (fromDirectCamera && document.getElementById('find-lat').value) {
-          foundInfo.push('LIVE GPS ACQUIRED');
-        }
+      for (const file of Array.from(fileList)) {
+        try {
+          const buffer = await file.arrayBuffer();
+          const exif = await extractExifFromBuffer(buffer);
 
-        if (exif.date) {
-          document.getElementById('find-date').value = exif.date;
-          foundInfo.push(`DATE ${exif.date}`);
-        }
+          if (exif.lat !== null && exif.lng !== null && !document.getElementById('find-lat').value) {
+            document.getElementById('find-lat').value = exif.lat.toFixed(6);
+            document.getElementById('find-lng').value = exif.lng.toFixed(6);
+            foundInfo.push(`EXIF GPS (${exif.lat.toFixed(4)}, ${exif.lng.toFixed(4)})`);
+            gotExifGps = true;
+          }
+          if (exif.date && foundInfo.length === 0) {
+            document.getElementById('find-date').value = exif.date;
+            foundInfo.push(`DATE ${exif.date}`);
+          }
+        } catch (err) {}
 
-        if (foundInfo.length > 0 && (exif.lat !== null || fromDirectCamera)) {
-          statusEl.style.color = '#34D399';
-          statusEl.textContent = foundInfo.join(' // ');
-        } else {
-          statusEl.style.color = '#FBBF24';
-          statusEl.textContent = (foundInfo.length > 0 ? foundInfo.join(' // ') + ' // ' : '') + 'NO GPS (NOW GPS / ZIP / MAP で指定可)';
-        }
-      } catch (err) {
-        statusEl.style.color = '#999999';
-        statusEl.textContent = 'IMAGE READY';
+        const compressed = await compressBlob(file);
+        state.pendingImages.push(compressed);
       }
 
-      const compressed = await compressBlob(file);
-      state.pendingImageDataUrl = compressed;
-      const prev = document.getElementById('photo-preview');
-      prev.src = compressed;
-      prev.style.display = 'block';
-      document.getElementById('photo-placeholder').style.display = 'none';
+      if (fromDirectCamera && !gotExifGps && document.getElementById('find-lat').value) {
+        foundInfo.unshift('LIVE GPS ACQUIRED');
+      }
+
+      renderPendingPhotoStrip();
+
+      if (gotExifGps || (fromDirectCamera && document.getElementById('find-lat').value)) {
+        statusEl.style.color = '#34D399';
+        statusEl.textContent = `${state.pendingImages.length} PHOTOS // ` + foundInfo.join(' // ');
+      } else {
+        statusEl.style.color = '#FBBF24';
+        statusEl.textContent = `${state.pendingImages.length} PHOTOS // NO GPS (NOW GPS / ZIP / MAP で指定可)`;
+      }
     }
 
-    // ルート②：ZIPファイル一括読み込み（AndroidのEXIF GPS削除回避＋複数枚自動登録）
     async function handleZipBatchImport(zipFile) {
       if (!zipFile) return;
       if (!window.JSZip) {
@@ -2680,7 +3114,6 @@
           return;
         }
 
-        // ファイル名順（撮影順）にソート
         imageEntries.sort((a, b) => a.name.localeCompare(b.name));
 
         const defaultGenreId = document.getElementById('find-genre').value || (state.genres[0] && state.genres[0].id);
@@ -2706,10 +3139,11 @@
             lat: hasGps ? exif.lat.toFixed(6) : '',
             lng: hasGps ? exif.lng.toFixed(6) : '',
             date: exif.date || todayStr(),
-            visual: '',
             identity: '',
             trivia: '',
+            images: [compressed],
             image: compressed,
+            revisits: [],
             createdAt: Date.now() + importedCount
           };
 
@@ -2724,6 +3158,82 @@
       } catch (err) {
         statusEl.style.color = '#D71921';
         statusEl.textContent = 'ZIP READ ERROR';
+      }
+    }
+
+    // GPX Parser & Haversine Distance Calculator
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function handleGpxImport(file) {
+      if (!file) return;
+      const gpxStatus = document.getElementById('gpx-status');
+      try {
+        const text = await file.text();
+        const xml = new DOMParser().parseFromString(text, 'text/xml');
+        const trkpts = Array.from(xml.querySelectorAll('trkpt'));
+        if (trkpts.length === 0) {
+          gpxStatus.style.color = '#FBBF24';
+          gpxStatus.textContent = 'NO TRACK POINTS FOUND IN GPX';
+          return;
+        }
+
+        const points = [];
+        let totalKm = 0;
+        let startTime = null;
+        let endTime = null;
+
+        trkpts.forEach((pt, i) => {
+          const lat = parseFloat(pt.getAttribute('lat'));
+          const lon = parseFloat(pt.getAttribute('lon'));
+          if (!isNaN(lat) && !isNaN(lon)) {
+            if (points.length > 0) {
+              const prev = points[points.length - 1];
+              totalKm += haversineKm(prev[0], prev[1], lat, lon);
+            }
+            points.push([lat, lon]);
+            const timeEl = pt.querySelector('time');
+            if (timeEl && timeEl.textContent) {
+              const t = new Date(timeEl.textContent);
+              if (!isNaN(t.getTime())) {
+                if (!startTime) startTime = t;
+                endTime = t;
+              }
+            }
+          }
+        });
+
+        // Downsample if huge (> 800 points) for fast rendering
+        const step = Math.max(1, Math.floor(points.length / 800));
+        state.pendingGpxPoints = points.filter((_, idx) => idx % step === 0 || idx === points.length - 1);
+
+        document.getElementById('route-dist-input').value = totalKm.toFixed(1);
+        if (startTime) {
+          document.getElementById('route-date-input').value =
+            `${startTime.getFullYear()}-${String(startTime.getMonth() + 1).padStart(2, '0')}-${String(startTime.getDate()).padStart(2, '0')}`;
+        }
+        if (startTime && endTime && endTime > startTime) {
+          const mins = Math.round((endTime - startTime) / 60000);
+          const h = Math.floor(mins / 60);
+          const m = mins % 60;
+          document.getElementById('route-dur-input').value = h > 0 ? `${h}時間${m}分` : `${m}分`;
+        }
+        if (!document.getElementById('route-title-input').value) {
+          document.getElementById('route-title-input').value = file.name.replace(/\.gpx$/i, '');
+        }
+
+        gpxStatus.style.color = '#34D399';
+        gpxStatus.textContent = `GPX LOADED: ${state.pendingGpxPoints.length} PTS // ${totalKm.toFixed(1)} KM`;
+      } catch (e) {
+        gpxStatus.style.color = '#D71921';
+        gpxStatus.textContent = 'GPX PARSE ERROR';
       }
     }
 
@@ -2783,25 +3293,31 @@
         renderDexGrid();
       });
 
-      document.getElementById('map-style-btn').addEventListener('click', (e) => {
-        state.mapDarkMode = !state.mapDarkMode;
-        const mapEl = document.getElementById('main-map');
-        mapEl.classList.toggle('map-dark-mode', state.mapDarkMode);
-        e.target.textContent = state.mapDarkMode ? 'STYLE: DARK' : 'STYLE: GSI PALE';
+      // RADAR Controls: Fog Toggle & 4-Layer Cycle
+      document.getElementById('map-fog-btn').addEventListener('click', (e) => {
+        state.fogEnabled = !state.fogEnabled;
+        e.target.textContent = state.fogEnabled ? 'FOG: ON' : 'FOG: OFF';
+        e.target.classList.toggle('active-toggle', state.fogEnabled);
+        if (!mainMap) return;
+        if (state.fogEnabled) {
+          if (!fogLayer) fogLayer = new FogCanvasLayer();
+          fogLayer.addTo(mainMap);
+        } else if (fogLayer) {
+          mainMap.removeLayer(fogLayer);
+        }
       });
 
-      document.getElementById('map-fit-btn').addEventListener('click', () => {
-        refreshMapMarkers(true);
+      document.getElementById('map-layer-btn').addEventListener('click', () => {
+        const order = ['DARK', 'PALE', 'RELIEF', 'PHOTO'];
+        const nextIdx = (order.indexOf(state.mapLayerMode) + 1) % order.length;
+        state.mapLayerMode = order[nextIdx];
+        applyMapLayer();
       });
+
+      document.getElementById('map-fit-btn').addEventListener('click', () => refreshMapMarkers(true));
 
       document.getElementById('fab-log-find').addEventListener('click', () => openFindModal());
 
-      // ドロップゾーンタップ時はギャラリー選択
-      document.getElementById('photo-dropzone').addEventListener('click', () => {
-        document.getElementById('photo-file-input').click();
-      });
-
-      // ルート①：直接カメラ起動＋裏で現在地GPS同時取得
       document.getElementById('btn-direct-camera').addEventListener('click', () => {
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
@@ -2817,25 +3333,23 @@
       });
 
       document.getElementById('camera-file-input').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handlePhotoSelected(e.target.files[0], true);
+        if (e.target.files && e.target.files.length > 0) {
+          handlePhotosSelected(e.target.files, true);
           e.target.value = '';
         }
       });
 
-      // ギャラリー単体選択
       document.getElementById('btn-pick-gallery').addEventListener('click', () => {
         document.getElementById('photo-file-input').click();
       });
 
       document.getElementById('photo-file-input').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handlePhotoSelected(e.target.files[0], false);
+        if (e.target.files && e.target.files.length > 0) {
+          handlePhotosSelected(e.target.files, false);
           e.target.value = '';
         }
       });
 
-      // ルート②：ZIP一括読み込み
       document.getElementById('btn-pick-zip').addEventListener('click', () => {
         document.getElementById('zip-file-input').click();
       });
@@ -2847,7 +3361,6 @@
         }
       });
 
-      // 緯度欄への座標・GoogleマップURL貼り付け時の自動分割
       document.getElementById('find-lat').addEventListener('input', (e) => {
         const val = e.target.value.trim();
         const match = val.match(/(-?\d{1,3}\.\d+)\s*[,\/\s@]+\s*(-?\d{1,3}\.\d+)/);
@@ -2863,6 +3376,7 @@
           state.selectedRarity = parseInt(opt.dataset.val, 10);
           document.querySelectorAll('.rarity-opt').forEach(o => o.classList.remove('selected'));
           opt.classList.add('selected');
+          document.getElementById('rarity-hint-text').textContent = RARITY_LABELS[state.selectedRarity] || '';
         });
       });
 
@@ -2882,7 +3396,7 @@
           },
           () => {
             btn.textContent = 'NOW GPS';
-            alert('現在地を取得できませんでした。位置情報の許可を確認してください。');
+            alert('現在地を取得できませんでした。');
           },
           { enableHighAccuracy: true, timeout: 8000 }
         );
@@ -2912,10 +3426,11 @@
           lat: latVal,
           lng: lngVal,
           date: document.getElementById('find-date').value || todayStr(),
-          visual: document.getElementById('find-visual').value.trim(),
           identity: document.getElementById('find-identity').value.trim(),
           trivia: document.getElementById('find-trivia').value.trim(),
-          image: state.pendingImageDataUrl,
+          images: [...state.pendingImages],
+          image: state.pendingImages[0] || null,
+          revisits: existing && Array.isArray(existing.revisits) ? existing.revisits : [],
           createdAt: existing ? existing.createdAt : Date.now()
         };
 
@@ -2932,6 +3447,42 @@
         showToast('SAVED TO INDEX');
       });
 
+      // Revisit Modal Events
+      document.getElementById('revisit-cam-btn').addEventListener('click', () => document.getElementById('revisit-cam-input').click());
+      document.getElementById('revisit-gal-btn').addEventListener('click', () => document.getElementById('revisit-gal-input').click());
+
+      const handleRevisitFile = async (e) => {
+        if (!e.target.files || !e.target.files[0]) return;
+        const compressed = await compressBlob(e.target.files[0]);
+        state.pendingRevisitImage = compressed;
+        const prev = document.getElementById('revisit-preview');
+        prev.src = compressed;
+        prev.style.display = 'block';
+        e.target.value = '';
+      };
+      document.getElementById('revisit-cam-input').addEventListener('change', handleRevisitFile);
+      document.getElementById('revisit-gal-input').addEventListener('change', handleRevisitFile);
+
+      document.getElementById('save-revisit-btn').addEventListener('click', async () => {
+        const targetId = document.getElementById('revisit-target-id').value;
+        const item = state.finds.find(f => f.id === targetId);
+        if (!item) return;
+
+        if (!Array.isArray(item.revisits)) item.revisits = [];
+        item.revisits.push({
+          date: document.getElementById('revisit-date-input').value || todayStr(),
+          note: document.getElementById('revisit-note-input').value.trim(),
+          image: state.pendingRevisitImage
+        });
+
+        await dbPut('finds', item);
+        closeModal('revisit-modal');
+        openDetailModal(targetId);
+        renderDexGrid();
+        showToast('REVISIT APPENDED');
+      });
+
+      // Genre Events
       document.getElementById('quick-add-genre-btn').addEventListener('click', () => openGenreModal());
       document.getElementById('sys-add-genre-btn').addEventListener('click', () => openGenreModal());
 
@@ -2968,13 +3519,27 @@
         showToast('GENRE SAVED');
       });
 
+      // Route & GPX Events
       document.getElementById('open-route-modal-btn').addEventListener('click', () => {
         document.getElementById('route-title-input').value = '';
         document.getElementById('route-date-input').value = todayStr();
         document.getElementById('route-dist-input').value = '';
         document.getElementById('route-dur-input').value = '';
+        document.getElementById('route-soundtrack-input').value = '';
         document.getElementById('route-note-input').value = '';
+        state.pendingGpxPoints = [];
+        const gpxSt = document.getElementById('gpx-status');
+        gpxSt.style.color = '#999999';
+        gpxSt.textContent = 'GPX読込で距離・時間・地図上の歩行軌跡を自動反映';
         openModal('route-modal');
+      });
+
+      document.getElementById('pick-gpx-btn').addEventListener('click', () => document.getElementById('gpx-file-input').click());
+      document.getElementById('gpx-file-input').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleGpxImport(e.target.files[0]);
+          e.target.value = '';
+        }
       });
 
       document.getElementById('save-route-btn').addEventListener('click', async () => {
@@ -2989,7 +3554,9 @@
           date: document.getElementById('route-date-input').value || todayStr(),
           distance: parseFloat(document.getElementById('route-dist-input').value) || 0,
           duration: document.getElementById('route-dur-input').value.trim(),
+          soundtrack: document.getElementById('route-soundtrack-input').value.trim(),
           note: document.getElementById('route-note-input').value.trim(),
+          trackPoints: [...state.pendingGpxPoints],
           createdAt: Date.now()
         };
         await dbPut('routes', route);
@@ -2999,9 +3566,11 @@
         showToast('EXPEDITION LOGGED');
       });
 
+      // Backup & Reset
       document.getElementById('export-json-btn').addEventListener('click', () => {
         const payload = {
           app: 'Curiwalk',
+          version: '1.2',
           exportedAt: new Date().toISOString(),
           genres: state.genres,
           finds: state.finds,
@@ -3017,9 +3586,7 @@
         showToast('BACKUP EXPORTED');
       });
 
-      document.getElementById('import-json-btn').addEventListener('click', () => {
-        document.getElementById('import-file-input').click();
-      });
+      document.getElementById('import-json-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
 
       document.getElementById('import-file-input').addEventListener('change', (e) => {
         const file = e.target.files[0];
