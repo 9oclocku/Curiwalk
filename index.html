@@ -22,8 +22,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <!-- ExifReader (GPS & Date Extraction) -->
+  <!-- ExifReader & JSZip (GPS, Date & Batch ZIP Extraction) -->
   <script src="https://cdn.jsdelivr.net/npm/exifreader@4.21.1/dist/exif-reader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
   <style>
     :root {
@@ -1165,6 +1166,13 @@
       margin-top: 6px;
     }
 
+    .capture-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .coord-row {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -1177,11 +1185,17 @@
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
       border-radius: 10px;
-      padding: 10px 10px;
+      padding: 10px 8px;
       font-family: var(--font-mono);
       font-size: 10px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      text-align: center;
+    }
+
+    .gps-btn:active {
+      transform: scale(0.97);
     }
 
     .rarity-selector {
@@ -1394,7 +1408,7 @@
     <!-- Top Header -->
     <header class="app-header">
       <div class="brand-block">
-<div class="brand-glyph" aria-hidden="true">
+        <div class="brand-glyph" aria-hidden="true">
           <!-- Solid "C" + Foot Logo (Black Background / White Silhouette) -->
           <svg width="22" height="22" viewBox="0 0 512 512">
             <path d="M 314 206 A 76 76 0 1 0 314 306" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
@@ -1410,7 +1424,7 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-name">Curiwalk</span>
-            <span class="os-badge">OS 1.0</span>
+            <span class="os-badge">OS 1.1</span>
           </div>
           <div class="brand-sub">CURIOSITY FIELD LOG</div>
         </div>
@@ -1582,18 +1596,25 @@
         <input type="hidden" id="edit-find-id" />
 
         <div class="form-group">
-          <label class="form-label">PHOTO (EXIF GPS & DATE AUTO-READ)</label>
+          <label class="form-label">PHOTO / BATCH ZIP (AUTO GPS)</label>
           <div class="photo-dropzone" id="photo-dropzone">
             <img id="photo-preview" class="photo-preview-img" alt="Preview" />
             <div id="photo-placeholder">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.6" style="margin-bottom:4px;">
                 <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/>
               </svg>
-              <div style="font-size:12px; color:#ccc;">タップして写真を選択 / 撮影</div>
+              <div style="font-size:12px; color:#ccc;">下のボタンから撮影・選択・ZIP一括読込</div>
             </div>
             <div class="exif-status" id="exif-status">NO IMAGE SELECTED</div>
           </div>
-          <input type="file" id="photo-file-input" accept=".jpg,.jpeg,.heic,.heif,.webp,image/jpeg,image/heic" style="display:none;" />
+          <div class="capture-btn-row">
+            <button type="button" class="gps-btn" id="btn-direct-camera" style="border-color:var(--accent-red); color:#FFFFFF;">CAMERA+GPS</button>
+            <button type="button" class="gps-btn" id="btn-pick-gallery">GALLERY</button>
+            <button type="button" class="gps-btn" id="btn-pick-zip" style="border-color:#34D399; color:#34D399;">ZIP BATCH</button>
+          </div>
+          <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display:none;" />
+          <input type="file" id="photo-file-input" accept="image/*" style="display:none;" />
+          <input type="file" id="zip-file-input" accept=".zip,application/zip,application/x-zip-compressed" style="display:none;" />
         </div>
 
         <div class="form-group">
@@ -1623,8 +1644,8 @@
         <div class="form-group">
           <label class="form-label">COORDINATES (LAT / LNG)</label>
           <div class="coord-row">
-            <input type="number" step="any" class="form-input" id="find-lat" placeholder="緯度 (33.58...)" />
-            <input type="number" step="any" class="form-input" id="find-lng" placeholder="経度 (130.26...)" />
+            <input type="text" inputmode="decimal" class="form-input" id="find-lat" placeholder="緯度 / 座標貼付" />
+            <input type="text" inputmode="decimal" class="form-input" id="find-lng" placeholder="経度 (130.26...)" />
             <button type="button" class="gps-btn" id="use-current-gps-btn">NOW GPS</button>
           </div>
         </div>
@@ -1870,7 +1891,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
+      setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     function getGenreById(id) {
@@ -1958,7 +1979,7 @@
             <div class="empty-title">NO DISCOVERIES YET</div>
             <p class="empty-desc">
               まだ図鑑に記録がありません。<br>
-              散歩で見つけた水門、境界標、植物などを登録して最初の1ページを作りましょう。
+              「CAMERA+GPS」でその場で撮影するか、散歩後に写真をZIP圧縮して「ZIP BATCH」から一括登録できます。
             </p>
             <button class="empty-cta" id="empty-start-btn">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -2048,6 +2069,7 @@
           const lat = parseFloat(item.lat);
           const lng = parseFloat(item.lng);
           if (isNaN(lat) || isNaN(lng)) return;
+          if (Math.abs(lat) <= 0.0001 && Math.abs(lng) <= 0.0001) return;
           coords.push([lat, lng]);
 
           const g = getGenreById(item.genreId);
@@ -2267,6 +2289,8 @@
       const prev = document.getElementById('photo-preview');
       const ph = document.getElementById('photo-placeholder');
       const st = document.getElementById('exif-status');
+      st.style.color = '#999999';
+
       if (existingItem && existingItem.image) {
         state.pendingImageDataUrl = existingItem.image;
         prev.src = existingItem.image;
@@ -2413,131 +2437,30 @@
       });
     }
 
-/* ============================================================
-       9. PHOTO COMPRESSION & EXIF EXTRACTION
+    /* ============================================================
+       9. PHOTO COMPRESSION, EXIF EXTRACTION & ZIP BATCH IMPORT
     ============================================================ */
-    function compressImage(file, maxDim = 1100, quality = 0.8) {
+    function compressBlob(blob, maxDim = 1100, quality = 0.8) {
       return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = e.target.result;
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/jpeg', quality));
         };
-        reader.readAsDataURL(file);
+        img.src = url;
       });
-    }
-
-    // 生バイナリ(JPEG EXIF)から直接GPSと撮影日時を抽出するフォールバックパーサー
-    function parseExifFromBuffer(buffer) {
-      const view = new DataView(buffer);
-      if (view.byteLength < 4 || view.getUint16(0, false) !== 0xFFD8) return null;
-
-      let offset = 2;
-      while (offset < view.byteLength - 4) {
-        const marker = view.getUint16(offset, false);
-        offset += 2;
-        if (marker === 0xFFE1) { // APP1 (EXIF)
-          const length = view.getUint16(offset, false);
-          if (view.getUint32(offset + 2, false) !== 0x45786966) {
-            offset += length;
-            continue;
-          }
-          const tiffStart = offset + 8;
-          const little = view.getUint16(tiffStart, false) === 0x4949;
-          const ifd0Offset = view.getUint32(tiffStart + 4, little);
-
-          const readRational = (pos) => {
-            const num = view.getUint32(pos, little);
-            const den = view.getUint32(pos + 4, little);
-            return den ? num / den : 0;
-          };
-
-          const readAscii = (pos, count) => {
-            let str = '';
-            for (let i = 0; i < count - 1; i++) {
-              const code = view.getUint8(pos + i);
-              if (code === 0) break;
-              str += String.fromCharCode(code);
-            }
-            return str;
-          };
-
-          let gpsIfdOffset = null;
-          let exifIfdOffset = null;
-          let dateStr = null;
-
-          const scanIfd = (ifdPos, callback) => {
-            if (!ifdPos || tiffStart + ifdPos + 2 > view.byteLength) return;
-            const entries = view.getUint16(tiffStart + ifdPos, little);
-            for (let i = 0; i < entries; i++) {
-              const entryPos = tiffStart + ifdPos + 2 + i * 12;
-              if (entryPos + 12 > view.byteLength) break;
-              const tag = view.getUint16(entryPos, little);
-              const type = view.getUint16(entryPos + 2, little);
-              const count = view.getUint32(entryPos + 4, little);
-              const valOffset = view.getUint32(entryPos + 8, little);
-              callback(tag, type, count, entryPos + 8, valOffset);
-            }
-          };
-
-          scanIfd(ifd0Offset, (tag, type, count, inlinePos, valOffset) => {
-            if (tag === 0x8769) exifIfdOffset = valOffset;
-            if (tag === 0x8825) gpsIfdOffset = valOffset;
-            if (tag === 0x0132 && count > 4) dateStr = readAscii(tiffStart + valOffset, count);
-          });
-
-          if (exifIfdOffset) {
-            scanIfd(exifIfdOffset, (tag, type, count, inlinePos, valOffset) => {
-              if ((tag === 0x9003 || tag === 0x9004) && count > 4) {
-                dateStr = readAscii(tiffStart + valOffset, count);
-              }
-            });
-          }
-
-          let lat = null, lng = null, latRef = 'N', lngRef = 'E';
-          if (gpsIfdOffset) {
-            scanIfd(gpsIfdOffset, (tag, type, count, inlinePos, valOffset) => {
-              if (tag === 0x0001) latRef = String.fromCharCode(view.getUint8(inlinePos));
-              if (tag === 0x0003) lngRef = String.fromCharCode(view.getUint8(inlinePos));
-              if (tag === 0x0002 && count === 3) {
-                const p = tiffStart + valOffset;
-                lat = readRational(p) + readRational(p + 8) / 60 + readRational(p + 16) / 3600;
-              }
-              if (tag === 0x0004 && count === 3) {
-                const p = tiffStart + valOffset;
-                lng = readRational(p) + readRational(p + 8) / 60 + readRational(p + 16) / 3600;
-              }
-            });
-          }
-
-          if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
-            if (latRef === 'S') lat = -lat;
-            if (lngRef === 'W') lng = -lng;
-            return { lat, lng, date: dateStr };
-          }
-          if (dateStr) return { lat: null, lng: null, date: dateStr };
-          break;
-        } else if ((marker & 0xFF00) !== 0xFF00) {
-          break;
-        } else {
-          offset += view.getUint16(offset, false);
-        }
-      }
-      return null;
     }
 
     function dmsToDecimal(tag) {
@@ -2557,80 +2480,251 @@
       return parseFloat(desc);
     }
 
-    async function handlePhotoSelected(file) {
+    // 生バイナリ(ArrayBuffer)から直接EXIF GPSと撮影日時を抽出（0.0000マスク除外対応）
+    async function extractExifFromBuffer(buffer) {
+      let lat = null, lng = null, dateStr = null;
+
+      // 1. 自前バイナリパーサー (JPEG APP1 EXIF)
+      try {
+        const view = new DataView(buffer);
+        if (view.byteLength >= 4 && view.getUint16(0, false) === 0xFFD8) {
+          let offset = 2;
+          while (offset < view.byteLength - 4) {
+            const marker = view.getUint16(offset, false);
+            offset += 2;
+            if (marker === 0xFFE1) {
+              const length = view.getUint16(offset, false);
+              if (view.getUint32(offset + 2, false) === 0x45786966) {
+                const tiffStart = offset + 8;
+                const little = view.getUint16(tiffStart, false) === 0x4949;
+                const ifd0Offset = view.getUint32(tiffStart + 4, little);
+
+                const readRational = (pos) => {
+                  const num = view.getUint32(pos, little);
+                  const den = view.getUint32(pos + 4, little);
+                  return den ? num / den : 0;
+                };
+
+                const readAscii = (pos, count) => {
+                  let s = '';
+                  for (let i = 0; i < count - 1; i++) {
+                    const c = view.getUint8(pos + i);
+                    if (c === 0) break;
+                    s += String.fromCharCode(c);
+                  }
+                  return s;
+                };
+
+                let gpsIfd = null, exifIfd = null;
+                const scanIfd = (ifdPos, cb) => {
+                  if (!ifdPos || tiffStart + ifdPos + 2 > view.byteLength) return;
+                  const entries = view.getUint16(tiffStart + ifdPos, little);
+                  for (let i = 0; i < entries; i++) {
+                    const ep = tiffStart + ifdPos + 2 + i * 12;
+                    if (ep + 12 > view.byteLength) break;
+                    cb(
+                      view.getUint16(ep, little),
+                      view.getUint16(ep + 2, little),
+                      view.getUint32(ep + 4, little),
+                      ep + 8,
+                      view.getUint32(ep + 8, little)
+                    );
+                  }
+                };
+
+                scanIfd(ifd0Offset, (tag, type, count, inPos, valOff) => {
+                  if (tag === 0x8769) exifIfd = valOff;
+                  if (tag === 0x8825) gpsIfd = valOff;
+                  if (tag === 0x0132 && count > 4) dateStr = readAscii(tiffStart + valOff, count);
+                });
+
+                if (exifIfd) {
+                  scanIfd(exifIfd, (tag, type, count, inPos, valOff) => {
+                    if ((tag === 0x9003 || tag === 0x9004) && count > 4) {
+                      dateStr = readAscii(tiffStart + valOff, count);
+                    }
+                  });
+                }
+
+                let rawLat = null, rawLng = null, latRef = 'N', lngRef = 'E';
+                if (gpsIfd) {
+                  scanIfd(gpsIfd, (tag, type, count, inPos, valOff) => {
+                    if (tag === 0x0001) latRef = String.fromCharCode(view.getUint8(inPos));
+                    if (tag === 0x0003) lngRef = String.fromCharCode(view.getUint8(inPos));
+                    if (tag === 0x0002 && count === 3) {
+                      const p = tiffStart + valOff;
+                      rawLat = readRational(p) + readRational(p + 8) / 60 + readRational(p + 16) / 3600;
+                    }
+                    if (tag === 0x0004 && count === 3) {
+                      const p = tiffStart + valOff;
+                      rawLng = readRational(p) + readRational(p + 8) / 60 + readRational(p + 16) / 3600;
+                    }
+                  });
+                }
+
+                if (rawLat !== null && rawLng !== null && !isNaN(rawLat) && !isNaN(rawLng)) {
+                  if (latRef === 'S') rawLat = -rawLat;
+                  if (lngRef === 'W') rawLng = -rawLng;
+                  if (Math.abs(rawLat) > 0.0001 || Math.abs(rawLng) > 0.0001) {
+                    lat = rawLat;
+                    lng = rawLng;
+                  }
+                }
+              }
+              break;
+            } else if ((marker & 0xFF00) !== 0xFF00) {
+              break;
+            } else {
+              offset += view.getUint16(offset, false);
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. ExifReader 補完（HEICや別構造EXIF向け）
+      if ((lat === null || lng === null) && window.ExifReader) {
+        try {
+          const tags = ExifReader.load(buffer);
+          if (tags.GPSLatitude && tags.GPSLongitude) {
+            let eLat = dmsToDecimal(tags.GPSLatitude);
+            let eLng = dmsToDecimal(tags.GPSLongitude);
+            const latRef = (tags.GPSLatitudeRef && (tags.GPSLatitudeRef.value?.[0] || tags.GPSLatitudeRef.description)) || 'N';
+            const lngRef = (tags.GPSLongitudeRef && (tags.GPSLongitudeRef.value?.[0] || tags.GPSLongitudeRef.description)) || 'E';
+            if (String(latRef).startsWith('S')) eLat = -Math.abs(eLat);
+            if (String(lngRef).startsWith('W')) eLng = -Math.abs(eLng);
+            if (!isNaN(eLat) && !isNaN(eLng) && (Math.abs(eLat) > 0.0001 || Math.abs(eLng) > 0.0001)) {
+              lat = eLat;
+              lng = eLng;
+            }
+          }
+          if (!dateStr) {
+            dateStr = (tags.DateTimeOriginal || tags.CreateDate || {}).description || null;
+          }
+        } catch (e) {}
+      }
+
+      let formattedDate = null;
+      if (dateStr) {
+        const m = String(dateStr).match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})/);
+        if (m) formattedDate = `${m[1]}-${m[2]}-${m[3]}`;
+      }
+      return { lat, lng, date: formattedDate };
+    }
+
+    // 単体画像選択（カメラ直接撮影 / ギャラリー選択）
+    async function handlePhotoSelected(file, fromDirectCamera = false) {
       if (!file) return;
       const statusEl = document.getElementById('exif-status');
+      statusEl.style.color = '#999999';
       statusEl.textContent = 'READING EXIF & COMPRESSING...';
-
-      let extractedLat = null;
-      let extractedLng = null;
-      let extractedDate = null;
 
       try {
         const buffer = await file.arrayBuffer();
-
-        // 1. まず自前バイナリパーサーで確実に抽出
-        const rawExif = parseExifFromBuffer(buffer);
-        if (rawExif) {
-          if (rawExif.lat !== null && rawExif.lng !== null) {
-            extractedLat = rawExif.lat;
-            extractedLng = rawExif.lng;
-          }
-          if (rawExif.date) extractedDate = rawExif.date;
-        }
-
-        // 2. 取れなかった場合（HEIC等）は ExifReader で補完
-        if ((extractedLat === null || extractedLng === null) && window.ExifReader) {
-          const tags = ExifReader.load(buffer);
-          if (tags.GPSLatitude && tags.GPSLongitude) {
-            let lat = dmsToDecimal(tags.GPSLatitude);
-            let lng = dmsToDecimal(tags.GPSLongitude);
-            const latRef = (tags.GPSLatitudeRef && (tags.GPSLatitudeRef.value?.[0] || tags.GPSLatitudeRef.description)) || 'N';
-            const lngRef = (tags.GPSLongitudeRef && (tags.GPSLongitudeRef.value?.[0] || tags.GPSLongitudeRef.description)) || 'E';
-            if (String(latRef).startsWith('S')) lat = -Math.abs(lat);
-            if (String(lngRef).startsWith('W')) lng = -Math.abs(lng);
-            if (!isNaN(lat) && !isNaN(lng)) {
-              extractedLat = lat;
-              extractedLng = lng;
-            }
-          }
-          if (!extractedDate) {
-            extractedDate = (tags.DateTimeOriginal || tags.CreateDate || {}).description || null;
-          }
-        }
-
+        const exif = await extractExifFromBuffer(buffer);
         let foundInfo = [];
-        if (extractedLat !== null && extractedLng !== null && !isNaN(extractedLat) && !isNaN(extractedLng)) {
-          document.getElementById('find-lat').value = extractedLat.toFixed(6);
-          document.getElementById('find-lng').value = extractedLng.toFixed(6);
-          foundInfo.push(`GPS (${extractedLat.toFixed(4)}, ${extractedLng.toFixed(4)})`);
-        }
-        if (extractedDate) {
-          const match = String(extractedDate).match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})/);
-          if (match) {
-            document.getElementById('find-date').value = `${match[1]}-${match[2]}-${match[3]}`;
-            foundInfo.push(`DATE ${match[1]}-${match[2]}-${match[3]}`);
-          }
+
+        if (exif.lat !== null && exif.lng !== null) {
+          document.getElementById('find-lat').value = exif.lat.toFixed(6);
+          document.getElementById('find-lng').value = exif.lng.toFixed(6);
+          foundInfo.push(`EXIF GPS (${exif.lat.toFixed(4)}, ${exif.lng.toFixed(4)})`);
+        } else if (fromDirectCamera && document.getElementById('find-lat').value) {
+          foundInfo.push('LIVE GPS ACQUIRED');
         }
 
-        if (foundInfo.length > 0) {
+        if (exif.date) {
+          document.getElementById('find-date').value = exif.date;
+          foundInfo.push(`DATE ${exif.date}`);
+        }
+
+        if (foundInfo.length > 0 && (exif.lat !== null || fromDirectCamera)) {
           statusEl.style.color = '#34D399';
           statusEl.textContent = foundInfo.join(' // ');
         } else {
           statusEl.style.color = '#FBBF24';
-          statusEl.textContent = 'NO EXIF GPS IN FILE (NOW GPS / MAP で指定可)';
+          statusEl.textContent = (foundInfo.length > 0 ? foundInfo.join(' // ') + ' // ' : '') + 'NO GPS (NOW GPS / ZIP / MAP で指定可)';
         }
       } catch (err) {
         statusEl.style.color = '#999999';
-        statusEl.textContent = 'IMAGE READY (NO EXIF)';
+        statusEl.textContent = 'IMAGE READY';
       }
 
-      const compressed = await compressImage(file);
+      const compressed = await compressBlob(file);
       state.pendingImageDataUrl = compressed;
       const prev = document.getElementById('photo-preview');
       prev.src = compressed;
       prev.style.display = 'block';
       document.getElementById('photo-placeholder').style.display = 'none';
+    }
+
+    // ルート②：ZIPファイル一括読み込み（AndroidのEXIF GPS削除回避＋複数枚自動登録）
+    async function handleZipBatchImport(zipFile) {
+      if (!zipFile) return;
+      if (!window.JSZip) {
+        alert('ZIPライブラリの読み込み中です。通信状態を確認してもう一度お試しください。');
+        return;
+      }
+
+      const statusEl = document.getElementById('exif-status');
+      statusEl.style.color = '#38BDF8';
+      statusEl.textContent = 'EXTRACTING ZIP & EXIF GPS...';
+
+      try {
+        const zip = await JSZip.loadAsync(zipFile);
+        const imageEntries = Object.values(zip.files).filter(
+          f => !f.dir && /\.(jpe?g|png|webp)$/i.test(f.name) && !f.name.startsWith('__MACOSX')
+        );
+
+        if (imageEntries.length === 0) {
+          statusEl.style.color = '#FBBF24';
+          statusEl.textContent = 'NO IMAGES FOUND IN ZIP';
+          return;
+        }
+
+        // ファイル名順（撮影順）にソート
+        imageEntries.sort((a, b) => a.name.localeCompare(b.name));
+
+        const defaultGenreId = document.getElementById('find-genre').value || (state.genres[0] && state.genres[0].id);
+        let importedCount = 0;
+        let gpsCount = 0;
+
+        for (const entry of imageEntries) {
+          statusEl.textContent = `PROCESSING ${importedCount + 1} / ${imageEntries.length}...`;
+          const buffer = await entry.async('arraybuffer');
+          const exif = await extractExifFromBuffer(buffer);
+          const blob = new Blob([buffer], { type: 'image/jpeg' });
+          const compressed = await compressBlob(blob);
+
+          const cleanName = entry.name.split('/').pop().replace(/\.[^.]+$/, '');
+          const hasGps = exif.lat !== null && exif.lng !== null;
+          if (hasGps) gpsCount++;
+
+          const record = {
+            id: `find-${Date.now()}-${importedCount}`,
+            title: cleanName || `DISCOVERY #${state.finds.length + 1}`,
+            genreId: defaultGenreId,
+            rarity: 2,
+            lat: hasGps ? exif.lat.toFixed(6) : '',
+            lng: hasGps ? exif.lng.toFixed(6) : '',
+            date: exif.date || todayStr(),
+            visual: '',
+            identity: '',
+            trivia: '',
+            image: compressed,
+            createdAt: Date.now() + importedCount
+          };
+
+          await dbPut('finds', record);
+          state.finds.push(record);
+          importedCount++;
+        }
+
+        closeModal('find-modal');
+        refreshAllViews();
+        showToast(`ZIP IMPORTED: ${importedCount} ITEMS (${gpsCount} GPS)`);
+      } catch (err) {
+        statusEl.style.color = '#D71921';
+        statusEl.textContent = 'ZIP READ ERROR';
+      }
     }
 
     /* ============================================================
@@ -2702,11 +2796,66 @@
 
       document.getElementById('fab-log-find').addEventListener('click', () => openFindModal());
 
+      // ドロップゾーンタップ時はギャラリー選択
       document.getElementById('photo-dropzone').addEventListener('click', () => {
         document.getElementById('photo-file-input').click();
       });
+
+      // ルート①：直接カメラ起動＋裏で現在地GPS同時取得
+      document.getElementById('btn-direct-camera').addEventListener('click', () => {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              document.getElementById('find-lat').value = pos.coords.latitude.toFixed(6);
+              document.getElementById('find-lng').value = pos.coords.longitude.toFixed(6);
+            },
+            () => {},
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        }
+        document.getElementById('camera-file-input').click();
+      });
+
+      document.getElementById('camera-file-input').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePhotoSelected(e.target.files[0], true);
+          e.target.value = '';
+        }
+      });
+
+      // ギャラリー単体選択
+      document.getElementById('btn-pick-gallery').addEventListener('click', () => {
+        document.getElementById('photo-file-input').click();
+      });
+
       document.getElementById('photo-file-input').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handlePhotoSelected(e.target.files[0]);
+        if (e.target.files && e.target.files[0]) {
+          handlePhotoSelected(e.target.files[0], false);
+          e.target.value = '';
+        }
+      });
+
+      // ルート②：ZIP一括読み込み
+      document.getElementById('btn-pick-zip').addEventListener('click', () => {
+        document.getElementById('zip-file-input').click();
+      });
+
+      document.getElementById('zip-file-input').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleZipBatchImport(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // 緯度欄への座標・GoogleマップURL貼り付け時の自動分割
+      document.getElementById('find-lat').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const match = val.match(/(-?\d{1,3}\.\d+)\s*[,\/\s@]+\s*(-?\d{1,3}\.\d+)/);
+        if (match) {
+          document.getElementById('find-lat').value = parseFloat(match[1]).toFixed(6);
+          document.getElementById('find-lng').value = parseFloat(match[2]).toFixed(6);
+          showToast('COORDINATES PARSED');
+        }
       });
 
       document.querySelectorAll('.rarity-opt').forEach(opt => {
@@ -2748,13 +2897,20 @@
         const editId = document.getElementById('edit-find-id').value;
         const existing = editId ? state.finds.find(f => f.id === editId) : null;
 
+        let latVal = document.getElementById('find-lat').value.trim();
+        let lngVal = document.getElementById('find-lng').value.trim();
+        if (latVal === '0.000000' && lngVal === '0.000000') {
+          latVal = '';
+          lngVal = '';
+        }
+
         const record = {
           id: editId || `find-${Date.now()}`,
           title,
           genreId: document.getElementById('find-genre').value,
           rarity: state.selectedRarity,
-          lat: document.getElementById('find-lat').value.trim(),
-          lng: document.getElementById('find-lng').value.trim(),
+          lat: latVal,
+          lng: lngVal,
           date: document.getElementById('find-date').value || todayStr(),
           visual: document.getElementById('find-visual').value.trim(),
           identity: document.getElementById('find-identity').value.trim(),
