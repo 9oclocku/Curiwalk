@@ -2383,6 +2383,7 @@
 
         state.routes.forEach(r => {
           if (Array.isArray(r.trackPoints) && r.trackPoints.length > 1) {
+            ctx.save();
             ctx.beginPath();
             r.trackPoints.forEach((p, idx) => {
               const pt = this._map.latLngToContainerPoint([p[0], p[1]]);
@@ -2394,8 +2395,11 @@
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.strokeStyle = 'rgba(0,0,0,1)';
-            ctx.lineWidth = clearRadiusPx * 1.4;
+            ctx.lineWidth = clearRadiusPx * 0.9;
+            ctx.shadowColor = 'rgba(0,0,0,1)';
+            ctx.shadowBlur = clearRadiusPx * 0.85;
             ctx.stroke();
+            ctx.restore();
           }
         });
 
