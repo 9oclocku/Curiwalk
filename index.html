@@ -2382,11 +2382,20 @@
         });
 
         state.routes.forEach(r => {
-          if (Array.isArray(r.trackPoints) && r.trackPoints.length > 0) {
-            const step = Math.max(1, Math.floor(r.trackPoints.length / 250));
-            for (let i = 0; i < r.trackPoints.length; i += step) {
-              punchCircle(r.trackPoints[i][0], r.trackPoints[i][1], clearRadiusPx * 0.75);
-            }
+          if (Array.isArray(r.trackPoints) && r.trackPoints.length > 1) {
+            ctx.beginPath();
+            r.trackPoints.forEach((p, idx) => {
+              const pt = this._map.latLngToContainerPoint([p[0], p[1]]);
+              const cx = pt.x + padX;
+              const cy = pt.y + padY;
+              if (idx === 0) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            });
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(0,0,0,1)';
+            ctx.lineWidth = clearRadiusPx * 1.4;
+            ctx.stroke();
           }
         });
 
